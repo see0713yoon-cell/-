@@ -1278,29 +1278,31 @@ function draw(now){
 
  requestAnimationFrame(draw);
 }
+
 // ==========================================
-// UPDATE 1 : 능력 카드 + 보스 자석 시스템
+// UPDATE 1 + 2 : CARD & MAGNET SYSTEM
+// 통합 수정 버전
 // ==========================================
 
 // 능력치
 const cardStats = {
- extraShots: 0,
- damage: 0,
- speed: 0,
- maxHP: 0,
- xpBonus: 0,
- magnetRange: 0,
- regen: 0
+ extraShots:0,
+ damage:0,
+ speed:0,
+ maxHP:0,
+ xpBonus:0,
+ magnetRange:0,
+ regen:0,
+ cooldown:0
 };
 
-let cardOpen = false;
-let cardQueue = 0;
-let selectedCards = [];
-let acquiredCards = [];
-let magnets = [];
+let cardOpen=false;
+let cardQueue=0;
+let acquiredCards=[];
+let magnets=[];
 
-// 능력 카드 목록
-const CARD_LIST = [
+// 카드 목록
+const CARD_LIST=[
  {
   name:"다중 발사",
   desc:"총알 발사 개수 +1",
@@ -1320,7 +1322,6 @@ const CARD_LIST = [
   name:"생명력 강화",
   desc:"최대 체력 +20",
   apply:()=>{
-   cardStats.maxHP+=20;
    player.maxHp+=20;
    player.hp+=20;
   }
@@ -1343,7 +1344,7 @@ const CARD_LIST = [
  {
   name:"신속한 발사",
   desc:"총알 쿨타임 15% 감소",
-  apply:()=>cardStats.speed+=0
+  apply:()=>cardStats.cooldown=Math.min(.75,cardStats.cooldown+.15)
  },
  {
   name:"자석 감지",
@@ -1360,7 +1361,7 @@ const CARD_LIST = [
   desc:"최대 체력 +10, 공격력 +5",
   apply:()=>{
    player.maxHp+=10;
-   player.hp=Math.min(player.maxHp,player.hp+10);
+   player.hp+=10;
    cardStats.damage+=5;
   }
  },
@@ -1374,29 +1375,40 @@ const CARD_LIST = [
  }
 ];
 
-// 카드 UI
+// 카드 화면
 const cardStyle=document.createElement("style");
+
 cardStyle.textContent=`
 #cardScreen{
- position:fixed;inset:0;z-index:20;
- background:#07110df2;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- padding:18px;text-align:center;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#07110df5;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ padding:18px;
+ text-align:center;
 }
 #cardScreen.hidden{display:none}
 #cardScreen h1{
- color:#a4edb5;font-size:30px;
+ color:#a4edb5;
+ font-size:30px;
  margin:0 0 8px;
 }
 #cardScreen p{color:#c5d5c9}
 #cardChoices{
- display:flex;gap:12px;
- justify-content:center;flex-wrap:wrap;
- width:100%;max-width:650px;
+ display:flex;
+ gap:12px;
+ justify-content:center;
+ flex-wrap:wrap;
+ width:100%;
+ max-width:650px;
 }
 .cardChoice{
- width:160px;min-height:180px;
+ width:160px;
+ min-height:180px;
  padding:15px 10px;
  border:2px solid #83d99a;
  border-radius:15px;
@@ -1405,37 +1417,55 @@ cardStyle.textContent=`
  font-size:14px;
 }
 .cardChoice strong{
- display:block;color:#a4edb5;
- font-size:18px;margin-bottom:15px;
+ display:block;
+ color:#a4edb5;
+ font-size:18px;
+ margin-bottom:15px;
 }
 .cardChoice button{
- width:100%;padding:12px 5px;
- border:0;border-radius:8px;
- background:#8de6a4;color:#102116;
- font-weight:bold;margin-top:15px;
+ width:100%;
+ padding:12px 5px;
+ border:0;
+ border-radius:8px;
+ background:#8de6a4;
+ color:#102116;
+ font-weight:bold;
+ margin-top:15px;
 }
-#cardInfo{color:#a4edb5;font-size:12px}
+#cardInfo{
+ color:#a4edb5;
+ font-size:12px;
+}
 @media(max-width:450px){
- .cardChoice{width:30%;min-width:100px;padding:9px 5px}
+ .cardChoice{
+  width:30%;
+  min-width:100px;
+  padding:9px 5px;
+ }
  .cardChoice strong{font-size:14px}
 }
 `;
+
 document.head.appendChild(cardStyle);
 
 const cardScreen=document.createElement("div");
 cardScreen.id="cardScreen";
 cardScreen.className="hidden";
+
 cardScreen.innerHTML=`
  <h1>ABILITY SELECT</h1>
  <p>새로운 능력을 선택하세요!</p>
  <div id="cardChoices"></div>
- <div id="cardInfo">능력 카드 선택 중에는 게임이 일시정지됩니다.</div>
+ <div id="cardInfo">
+  능력 카드 선택 중에는 게임이 일시정지됩니다.
+ </div>
 `;
+
 document.body.appendChild(cardScreen);
 
-// 카드 3장 생성
+// 카드 선택
 function openCardSelection(){
- if(!running)return;
+ if(!running||cardOpen)return;
 
  cardOpen=true;
  cardScreen.classList.remove("hidden");
@@ -1443,113 +1473,104 @@ function openCardSelection(){
  const choices=$("cardChoices");
  choices.innerHTML="";
 
- const available=CARD_LIST.filter(c=>!acquiredCards.includes(c.name));
+ const available=CARD_LIST.filter(
+  c=>!acquiredCards.includes(c.name)
+ );
+
  const pool=available.length>=3?available:CARD_LIST;
+
  const shuffled=[...pool].sort(()=>Math.random()-.5);
  const selected=shuffled.slice(0,3);
 
  selected.forEach(card=>{
   const item=document.createElement("div");
   item.className="cardChoice";
-  item.innerHTML=`
-   <strong>${card.name}</strong>
-   <div>${card.desc}</div>
-   <button>선택하기</button>
-  `;
 
-  item.querySelector("button").onclick=()=>{
+  const title=document.createElement("strong");
+  title.textContent=card.name;
+
+  const desc=document.createElement("div");
+  desc.textContent=card.desc;
+
+  const button=document.createElement("button");
+  button.textContent="선택하기";
+
+  button.onclick=()=>{
+   if(!cardOpen)return;
+
    card.apply();
    acquiredCards.push(card.name);
+
    cardOpen=false;
    cardScreen.classList.add("hidden");
+
    showNotice(card.name+" 획득!");
    updateHUD();
 
-   if(cardQueue>0){
+   if(cardQueue>0&&running){
     cardQueue--;
     setTimeout(openCardSelection,250);
    }
   };
 
+  item.appendChild(title);
+  item.appendChild(desc);
+  item.appendChild(button);
+
   choices.appendChild(item);
  });
 }
 
-// 기존 경험치 함수 확장
-const originalGainXP=gainXP;
+// 경험치 및 카드 지급
+const baseGainXP=gainXP;
 
 gainXP=function(n){
- const before=level;
+ if(!running)return;
 
- originalGainXP(Math.floor(n*(1+cardStats.xpBonus)));
+ const oldLevel=level;
 
- for(let lv=before+1;lv<=level;lv++){
-  if(lv%5===0)cardQueue++;
+ baseGainXP(
+  Math.floor(n*(1+cardStats.xpBonus))
+ );
+
+ for(let lv=oldLevel+1;lv<=level;lv++){
+  if(lv%5===0){
+   cardQueue++;
+  }
  }
 
- if(cardQueue>0&&!cardOpen){
+ if(cardQueue>0&&!cardOpen&&running){
   cardQueue--;
   openCardSelection();
  }
 };
 
-// 공격력 카드 적용
-const originalAttackDamage=attackDamage;
+// 공격력 카드
+const baseAttackDamage=attackDamage;
 
 attackDamage=function(){
- return originalAttackDamage()+cardStats.damage;
+ return baseAttackDamage()+cardStats.damage;
 };
 
-// 이동속도 카드 적용
-const originalUpdate=update;
+// 공격속도 카드
+const baseAttackCooldown=attackCooldown;
 
-update=function(dt,now){
- if(cardOpen)return;
-
- originalUpdate(dt,now);
-
- if(!running)return;
-
- // 체력 재생 카드
- if(cardStats.regen>0&&now-lastDamageTime>=3000){
-  player.hp=Math.min(
-   player.maxHp,
-   player.hp+cardStats.regen*dt
-  );
- }
-
- // 자석 획득
- for(let i=magnets.length-1;i>=0;i--){
-  const m=magnets[i];
-
-  if(distance(player,m)<player.r+m.r+cardStats.magnetRange){
-   foods.forEach(f=>gainXP(f.xp));
-   foods=[];
-   magnets.splice(i,1);
-   showNotice("★ MAGNET! 모든 먹이 흡수!");
-   updateHUD();
-  }
- }
+attackCooldown=function(){
+ return Math.max(
+  .08,
+  baseAttackCooldown()*(1-cardStats.cooldown)
+ );
 };
 
-// 이동속도 적용
-const originalPlayerSpeed=playerSpeedForCard;
-
-function playerSpeedForCard(){
- return player.speed*(1+cardStats.speed);
-}
-
-// 기존 이동속도 계산 부분에 카드 효과 적용
-// 아래 함수는 update 안에서 실제 이동속도를 적용하기 위한 보조 기능
-const speedStyle=document.createElement("style");
-speedStyle.textContent="";
-document.head.appendChild(speedStyle);
-
-// 총알 발사 개수 카드 적용
+// 발사 개수
 function cardShotCount(){
- return Math.min(8,(level>=100?4:1)+cardStats.extraShots);
+ return Math.min(
+  8,
+  (level>=100?4:1)+cardStats.extraShots
+ );
 }
 
+// 일반 공격 교체
 shootPlayer=function(now){
  const boost=now<abilityEnd;
  const cooldown=boost?0:attackCooldown()*1000;
@@ -1571,19 +1592,21 @@ shootPlayer=function(now){
   const a=angle+offset;
 
   playerBullets.push({
-   x:player.x,y:player.y,
+   x:player.x,
+   y:player.y,
    vx:Math.cos(a)*520,
    vy:Math.sin(a)*520,
    r:boost?9:4,
    damage:boost?20:attackDamage(),
-   life:2,star:boost
+   life:2,
+   star:boost
   });
  }
 
  lastShot=now;
 };
 
-// 빠른 발사 효과에도 카드 발사 수 적용
+// 빠른 발사
 shootPlayerRapid=function(now){
  if(now-lastShot<80)return;
 
@@ -1602,7 +1625,8 @@ shootPlayerRapid=function(now){
   const a=angle+offset;
 
   playerBullets.push({
-   x:player.x,y:player.y,
+   x:player.x,
+   y:player.y,
    vx:Math.cos(a)*520,
    vy:Math.sin(a)*520,
    r:4,
@@ -1615,42 +1639,92 @@ shootPlayerRapid=function(now){
  lastShot=now;
 };
 
-// 보스 처치 감지 및 자석 드롭
-const originalUpdatePlayerBullets=updatePlayerBullets;
+// 보스 처치 감지 및 자석 생성
+const baseUpdatePlayerBullets=updatePlayerBullets;
 
 updatePlayerBullets=function(dt){
- const previousBoss=boss;
+ const defeatedBoss=boss;
 
- originalUpdatePlayerBullets(dt);
+ baseUpdatePlayerBullets(dt);
 
- if(previousBoss&&!boss){
+ if(defeatedBoss&&!boss){
   magnets.push({
-   x:previousBoss.x,
-   y:previousBoss.y,
-   r:13
+   x:defeatedBoss.x,
+   y:defeatedBoss.y,
+   r:18
   });
-  showNotice("★ 보스 보상: 자석 등장!");
+
+  showNotice("★ BOSS REWARD! MAGNET!");
+ }
+};
+
+// 이동속도, 체력 재생, 자석 획득
+const baseUpdate=update;
+
+update=function(dt,now){
+ if(cardOpen)return;
+
+ const originalSpeed=player.speed;
+
+ player.speed=originalSpeed*(1+cardStats.speed);
+
+ try{
+  baseUpdate(dt,now);
+ }finally{
+  player.speed=originalSpeed;
+ }
+
+ if(!running)return;
+
+ // 추가 체력 재생
+ if(cardStats.regen>0&&now-lastDamageTime>=3000){
+  player.hp=Math.min(
+   player.maxHp,
+   player.hp+cardStats.regen*dt
+  );
+ }
+
+ // 자석 획득
+ for(let i=magnets.length-1;i>=0;i--){
+  const m=magnets[i];
+
+  if(distance(player,m)<player.r+m.r+cardStats.magnetRange){
+   const collected=[...foods];
+
+   foods=[];
+
+   for(const f of collected){
+    gainXP(f.xp);
+   }
+
+   magnets.splice(i,1);
+
+   showNotice("★ MAGNET! ALL FOOD ABSORBED!");
+
+   updateHUD();
+  }
  }
 };
 
 // 자석 그리기
-const originalDraw=draw;
+const baseDraw=draw;
 
 draw=function(now){
- originalDraw(now);
+ baseDraw(now);
 
- if(!player||magnets.length===0)return;
+ if(!player||!magnets.length)return;
 
- const camX=Math.max(0,Math.min(WORLD-W,player.x-W/2));
- const camY=Math.max(0,Math.min(WORLD-H,player.y-H/2));
+ const cam=getCamera();
 
  ctx.save();
- ctx.translate(-camX,-camY);
+ ctx.translate(-cam.x,-cam.y);
 
  for(const m of magnets){
   ctx.save();
+
   ctx.shadowColor="#ffe600";
   ctx.shadowBlur=20;
+
   ctx.fillStyle="#ffe600";
   ctx.beginPath();
   ctx.arc(m.x,m.y,m.r,0,Math.PI*2);
@@ -1662,17 +1736,42 @@ draw=function(now){
   ctx.textAlign="center";
   ctx.textBaseline="middle";
   ctx.fillText("M",m.x,m.y);
+
   ctx.restore();
  }
 
  ctx.restore();
 };
 
-// 게임 초기화 시 카드 초기화
-const originalResetGame=resetGame;
+// 미니맵 자석 표시
+const baseDrawMinimap=drawMinimap;
+
+drawMinimap=function(){
+ baseDrawMinimap();
+
+ if(!magnets.length)return;
+
+ const sx=miniMap.width/WORLD;
+ const sy=miniMap.height/WORLD;
+
+ for(const m of magnets){
+  miniCtx.fillStyle="#ffe600";
+  miniCtx.shadowColor="#ffe600";
+  miniCtx.shadowBlur=8;
+
+  miniCtx.beginPath();
+  miniCtx.arc(m.x*sx,m.y*sy,3,0,Math.PI*2);
+  miniCtx.fill();
+
+  miniCtx.shadowBlur=0;
+ }
+};
+
+// 게임 초기화
+const baseResetGame=resetGame;
 
 resetGame=function(){
- originalResetGame();
+ baseResetGame();
 
  cardStats.extraShots=0;
  cardStats.damage=0;
@@ -1681,6 +1780,7 @@ resetGame=function(){
  cardStats.xpBonus=0;
  cardStats.magnetRange=0;
  cardStats.regen=0;
+ cardStats.cooldown=0;
 
  cardOpen=false;
  cardQueue=0;
@@ -1689,109 +1789,6 @@ resetGame=function(){
 
  cardScreen.classList.add("hidden");
 };
- 
-// ==========================================
-// UPDATE 2 : 카드 및 자석 오류 수정
-// ==========================================
-
-// 1. 발사속도 카드 정상 작동
-cardStats.cooldown = 0;
-
-const rapidCard = CARD_LIST.find(c => c.name === "신속한 발사");
-
-if(rapidCard){
- rapidCard.apply = () => {
-  cardStats.cooldown = Math.min(
-   .6,
-   cardStats.cooldown + .15
-  );
- };
-}
-
-const oldCooldownForCard = attackCooldown;
-
-attackCooldown = function(){
- return Math.max(
-  .08,
-  oldCooldownForCard() * (1 - cardStats.cooldown)
- );
-};
-
-// 2. 이동속도 카드 실제 적용
-const updateWithCards = update;
-
-update = function(dt, now){
- if(cardOpen)return;
-
- const originalSpeed = player.speed;
-
- player.speed = originalSpeed * (1 + cardStats.speed);
-
- try{
-  updateWithCards(dt, now);
- }finally{
-  player.speed = originalSpeed;
- }
-};
-
-// 3. 자석 기본 획득 범위 설정
-// 자석 감지 카드를 얻으면 범위가 추가로 증가
-const resetWithFix = resetGame;
-
-resetGame = function(){
- resetWithFix();
-
- cardStats.cooldown = 0;
- cardStats.magnetRange = 80;
-};
-
-// 4. 미니맵에 자석 표시
-const oldDrawMinimap = drawMinimap;
-
-drawMinimap = function(){
- oldDrawMinimap();
-
- if(!magnets || !magnets.length)return;
-
- const sx = miniMap.width / WORLD;
- const sy = miniMap.height / WORLD;
-
- for(const m of magnets){
-  miniCtx.save();
-
-  miniCtx.fillStyle = "#ffe600";
-  miniCtx.shadowColor = "#ffe600";
-  miniCtx.shadowBlur = 8;
-
-  miniCtx.beginPath();
-  miniCtx.arc(
-   m.x * sx,
-   m.y * sy,
-   3,
-   0,
-   Math.PI * 2
-  );
-  miniCtx.fill();
-
-  miniCtx.restore();
- }
-};
-
-// 5. 카드 선택 중 공격 및 이동 방지
-// 기존 카드 선택창과 게임 일시정지 유지
-
-// 6. 초기화 시 능력치 확인
-cardStats.extraShots = 0;
-cardStats.damage = 0;
-cardStats.speed = 0;
-cardStats.maxHP = 0;
-cardStats.xpBonus = 0;
-cardStats.regen = 0;
-cardStats.cooldown = 0;
-
-// ==========================================
-// UPDATE 2 COMPLETE
-// ==========================================
 // 게임 루프
 function loop(now){
  const dt=Math.min((now-lastFrame)/1000||0,.04);
