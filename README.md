@@ -30,33 +30,14 @@ canvas{display:block;width:100vw;height:100dvh}
 .overlay p{color:#b7c7bb;line-height:1.8}
 .overlay button{margin-top:22px;padding:15px 55px;border:0;border-radius:12px;background:#8de6a4;color:#102116;font-size:19px;font-weight:bold}
 .hidden{display:none!important}
-
-#cardScreen{
- position:fixed;inset:0;z-index:20;
- background:#07110df5;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- padding:18px;text-align:center;
-}
-#cardScreen.hidden{display:none}
+#cardScreen{position:fixed;inset:0;z-index:20;background:#07110df5;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;text-align:center}
+#cardScreen.hidden{display:none!important}
 #cardScreen h1{color:#a4edb5;font-size:30px;margin:0 0 8px}
 #cardScreen p{color:#c5d5c9}
-#cardChoices{
- display:flex;gap:12px;justify-content:center;
- flex-wrap:wrap;width:100%;max-width:650px
-}
-.cardChoice{
- width:160px;min-height:180px;padding:15px 10px;
- border:2px solid #83d99a;border-radius:15px;
- background:#1b3024;color:white;font-size:14px
-}
-.cardChoice strong{
- display:block;color:#a4edb5;font-size:18px;margin-bottom:15px
-}
-.cardChoice button{
- width:100%;padding:12px 5px;border:0;border-radius:8px;
- background:#8de6a4;color:#102116;font-weight:bold;margin-top:15px
-}
+#cardChoices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%;max-width:650px}
+.cardChoice{width:160px;min-height:180px;padding:15px 10px;border:2px solid #83d99a;border-radius:15px;background:#1b3024;color:white;font-size:14px}
+.cardChoice strong{display:block;color:#a4edb5;font-size:18px;margin-bottom:15px}
+.cardChoice button{width:100%;padding:12px 5px;border:0;border-radius:8px;background:#8de6a4;color:#102116;font-weight:bold;margin-top:15px}
 #cardInfo{color:#a4edb5;font-size:12px}
 @media(max-width:450px){
  .cardChoice{width:30%;min-width:95px;padding:9px 5px}
@@ -89,7 +70,6 @@ canvas{display:block;width:100vw;height:100dvh}
 </div>
 
 <div id="notice"></div>
-
 <div id="joystick"><div id="stick"></div></div>
 <button id="ability" class="control">폭주<br>READY</button>
 <button id="attack" class="control">공격<br>FIRE</button>
@@ -151,7 +131,6 @@ const input={x:0,y:0};
 const keys={};
 const COLORS=["#e87575","#8b83df","#e8a45f","#62c8bb","#d47db7"];
 
-// 카드 능력치
 const cardStats={
  extraShots:0,
  damage:0,
@@ -168,7 +147,6 @@ let acquiredCards=[];
 
 function rand(a,b){return Math.random()*(b-a)+a}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-
 function xpRequired(){return 8+(level-1)*5}
 function absorptionPower(){return 8+level*4}
 
@@ -177,91 +155,30 @@ function attackDamage(){
 }
 
 function attackCooldown(){
- return Math.max(
-  .08,
-  (1-Math.floor(level/10)*.1)*(1-cardStats.cooldown)
- );
+ return Math.max(.08,(1-Math.floor(level/10)*.1)*(1-cardStats.cooldown));
 }
 
 function maxHealth(){
  return 50+Math.floor(level/10)*10+(level>=100?50:0);
 }
 
-// 카드 목록
+// 능력 카드
 const CARD_LIST=[
- {
-  name:"다중 발사",
-  desc:"총알 발사 개수 +1",
-  apply:()=>cardStats.extraShots++
- },
- {
-  name:"화력 강화",
-  desc:"공격력 +5",
-  apply:()=>cardStats.damage+=5
- },
- {
-  name:"초고속 이동",
-  desc:"이동속도 +15%",
-  apply:()=>cardStats.speed+=.15
- },
- {
-  name:"생명력 강화",
-  desc:"최대 체력 +20",
-  apply:()=>{
-   player.maxHp+=20;
-   player.hp+=20;
-  }
- },
- {
-  name:"경험치 증폭",
-  desc:"획득 경험치 +25%",
-  apply:()=>cardStats.xpBonus+=.25
- },
- {
-  name:"재생 능력",
-  desc:"체력 회복 속도 증가",
-  apply:()=>cardStats.regen+=3
- },
- {
-  name:"강력한 탄환",
-  desc:"공격력 +10",
-  apply:()=>cardStats.damage+=10
- },
- {
-  name:"신속한 발사",
-  desc:"총알 쿨타임 15% 감소",
-  apply:()=>cardStats.cooldown=Math.min(.75,cardStats.cooldown+.15)
- },
- {
-  name:"자석 감지",
-  desc:"자석 획득 범위 +60",
-  apply:()=>cardStats.magnetRange+=60
- },
- {
-  name:"생명력 회복",
-  desc:"체력 30 즉시 회복",
-  apply:()=>player.hp=Math.min(player.maxHp,player.hp+30)
- },
- {
-  name:"세포 강화",
-  desc:"최대 체력 +10, 공격력 +5",
-  apply:()=>{
-   player.maxHp+=10;
-   player.hp+=10;
-   cardStats.damage+=5;
-  }
- },
- {
-  name:"전투 본능",
-  desc:"공격력 +3, 이동속도 +10%",
-  apply:()=>{
-   cardStats.damage+=3;
-   cardStats.speed+=.1;
-  }
- }
+ {name:"다중 발사",desc:"총알 발사 개수 +1",apply:()=>cardStats.extraShots++},
+ {name:"화력 강화",desc:"공격력 +5",apply:()=>cardStats.damage+=5},
+ {name:"초고속 이동",desc:"이동속도 +15%",apply:()=>cardStats.speed+=.15},
+ {name:"생명력 강화",desc:"최대 체력 +20",apply:()=>{player.maxHp+=20;player.hp+=20}},
+ {name:"경험치 증폭",desc:"획득 경험치 +25%",apply:()=>cardStats.xpBonus+=.25},
+ {name:"재생 능력",desc:"체력 회복 속도 증가",apply:()=>cardStats.regen+=3},
+ {name:"강력한 탄환",desc:"공격력 +10",apply:()=>cardStats.damage+=10},
+ {name:"신속한 발사",desc:"총알 쿨타임 15% 감소",apply:()=>cardStats.cooldown=Math.min(.75,cardStats.cooldown+.15)},
+ {name:"자석 감지",desc:"자석 획득 범위 +60",apply:()=>cardStats.magnetRange+=60},
+ {name:"생명력 회복",desc:"체력 30 즉시 회복",apply:()=>player.hp=Math.min(player.maxHp,player.hp+30)},
+ {name:"세포 강화",desc:"최대 체력 +10, 공격력 +5",apply:()=>{player.maxHp+=10;player.hp+=10;cardStats.damage+=5}},
+ {name:"전투 본능",desc:"공격력 +3, 이동속도 +10%",apply:()=>{cardStats.damage+=3;cardStats.speed+=.1}}
 ];
 
-// 카드 선택 화면
+// 카드 화면
 function openCardSelection(){
  if(!running||cardOpen||cardQueue<=0)return;
 
@@ -273,12 +190,8 @@ function openCardSelection(){
  choices.innerHTML="";
  screen.classList.remove("hidden");
 
- const available=CARD_LIST.filter(
-  c=>!acquiredCards.includes(c.name)
- );
-
+ const available=CARD_LIST.filter(c=>!acquiredCards.includes(c.name));
  const pool=available.length>=3?available:CARD_LIST;
-
  const shuffled=[...pool].sort(()=>Math.random()-.5);
  const selected=shuffled.slice(0,3);
 
@@ -308,7 +221,9 @@ function openCardSelection(){
    updateHUD();
 
    if(cardQueue>0){
-    setTimeout(openCardSelection,200);
+    setTimeout(()=>{
+     if(running&&!cardOpen)openCardSelection();
+    },200);
    }
   };
 
@@ -322,13 +237,11 @@ function openCardSelection(){
 // 먹이
 function makeFood(){
  const special=Math.random()<.07;
-
  return {
   x:rand(30,WORLD-30),
   y:rand(30,WORLD-30),
   r:special?6:Math.max(1.5,4.5-level*.22),
-  color:special?"#ffe600":
-   ["#f5d76e","#e9a2d0","#8ed9e9","#b4ed91"][Math.floor(rand(0,4))],
+  color:special?"#ffe600":["#f5d76e","#e9a2d0","#8ed9e9","#b4ed91"][Math.floor(rand(0,4))],
   xp:special?10:1,
   special
  };
@@ -346,7 +259,6 @@ function makeDrop(x,y,r){
 function makeCell(){
  const elite=Math.random()<.12;
  const r=rand(9,43);
-
  return {
   x:rand(50,WORLD-50),
   y:rand(50,WORLD-50),
@@ -363,7 +275,6 @@ function makeCell(){
 
 function makeBoss(){
  const a=rand(0,Math.PI*2);
-
  return {
   x:Math.max(100,Math.min(WORLD-100,player.x+Math.cos(a)*500)),
   y:Math.max(100,Math.min(WORLD-100,player.y+Math.sin(a)*500)),
@@ -376,23 +287,14 @@ function makeBoss(){
 }
 
 function makeBox(){
- return {
-  x:rand(80,WORLD-80),
-  y:rand(80,WORLD-80),
-  r:15
- };
+ return {x:rand(80,WORLD-80),y:rand(80,WORLD-80),r:15};
 }
 
 // 초기화
 function resetGame(){
  player={
-  x:WORLD/2,
-  y:WORLD/2,
-  r:PLAYER_SIZE,
-  speed:190,
-  hp:50,
-  maxHp:50,
-  color:"#8ee9a8"
+  x:WORLD/2,y:WORLD/2,r:PLAYER_SIZE,
+  speed:190,hp:50,maxHp:50,color:"#8ee9a8"
  };
 
  foods=Array.from({length:320},makeFood);
@@ -403,37 +305,19 @@ function resetGame(){
  magnets=[];
  boss=null;
 
- xp=0;
- level=1;
- eaten=0;
- elapsed=0;
-
- abilityEnd=0;
- abilityReady=0;
- lastShot=0;
- lastDamageTime=0;
- lastContact=0;
-
- nextBossTime=120;
- spawnTimer=0;
- boxTimer=0;
-
- boxEffectEnd=0;
- boxEffect="";
+ xp=0;level=1;eaten=0;elapsed=0;
+ abilityEnd=0;abilityReady=0;lastShot=0;
+ lastDamageTime=0;lastContact=0;
+ nextBossTime=120;spawnTimer=0;boxTimer=0;
+ boxEffectEnd=0;boxEffect="";
  killEffectEnd=0;
-
  attackHeld=false;
- input.x=0;
- input.y=0;
- keys["a"]=false;
- keys["d"]=false;
- keys["w"]=false;
- keys["s"]=false;
-
+ input.x=0;input.y=0;
+ keys["a"]=false;keys["d"]=false;
+ keys["w"]=false;keys["s"]=false;
  joyPointer=null;
  stick.style.transform="translate(0px,0px)";
 
- // 카드 초기화
  Object.keys(cardStats).forEach(k=>cardStats[k]=0);
  cardQueue=0;
  cardOpen=false;
@@ -452,26 +336,28 @@ function resetGame(){
  updateHUD();
 }
 
-// 경험치 및 레벨업
+// 경험치 / 레벨업
 function gainXP(n){
  if(!running)return;
 
  xp+=Math.floor(n*(1+cardStats.xpBonus));
 
+ let leveledUp=false;
+
  while(xp>=xpRequired()){
   xp-=xpRequired();
   level++;
+  leveledUp=true;
 
   player.maxHp=maxHealth();
   player.hp=Math.min(player.maxHp,player.hp+10);
 
-  showNotice("LEVEL UP! "+level);
-
-  // 5레벨마다 카드 지급
   if(level%5===0){
    cardQueue++;
   }
  }
+
+ if(leveledUp)showNotice("LEVEL UP! "+level);
 
  updateHUD();
 
@@ -486,19 +372,19 @@ function showNotice(t){
 }
 
 function updateHUD(){
+ if(!player)return;
+
  $("level").textContent=level;
  $("power").textContent=absorptionPower();
  $("damage").textContent=attackDamage();
  $("cooldown").textContent=attackCooldown().toFixed(2);
 
  $("hp").textContent=Math.ceil(player.hp)+"/"+player.maxHp;
- $("hpBar").style.width=player.hp/player.maxHp*100+"%";
- $("hpBar").style.background=
-  player.hp/player.maxHp<.3?"#ff5252":"#50e58a";
+ $("hpBar").style.width=Math.max(0,player.hp/player.maxHp*100)+"%";
+ $("hpBar").style.background=player.hp/player.maxHp<.3?"#ff5252":"#50e58a";
 
  $("xp").textContent=Math.floor(xp)+"/"+xpRequired();
  $("xpBar").style.width=xp/xpRequired()*100+"%";
-
  $("time").textContent=Math.floor(elapsed);
  $("eaten").textContent=eaten;
 }
@@ -525,12 +411,10 @@ function regenerate(now,dt){
 // 폭주
 function activateAbility(){
  const now=performance.now();
-
  if(!running||now<abilityReady)return;
 
  abilityEnd=now+5000;
  abilityReady=now+40000;
-
  showNotice("★ 폭주 발동!");
 }
 
@@ -564,10 +448,7 @@ $("attack").addEventListener("pointerdown",e=>{
  $("attack").setPointerCapture(e.pointerId);
 });
 
-function releaseAttack(){
- attackHeld=false;
-}
-
+function releaseAttack(){attackHeld=false}
 $("attack").addEventListener("pointerup",releaseAttack);
 $("attack").addEventListener("pointercancel",releaseAttack);
 $("attack").addEventListener("lostpointercapture",releaseAttack);
@@ -575,12 +456,8 @@ $("attack").addEventListener("lostpointercapture",releaseAttack);
 // 키보드
 addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
-
  if(e.key===" ")attackHeld=true;
-
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)){
-  e.preventDefault();
- }
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
 });
 
 addEventListener("keyup",e=>{
@@ -594,21 +471,15 @@ const stick=$("stick");
 
 function moveJoystick(e){
  const rect=joystick.getBoundingClientRect();
-
  let dx=e.clientX-(rect.left+rect.width/2);
  let dy=e.clientY-(rect.top+rect.height/2);
-
  const max=38;
  const len=Math.hypot(dx,dy);
 
- if(len>max){
-  dx=dx/len*max;
-  dy=dy/len*max;
- }
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
 
  input.x=dx/max;
  input.y=dy/max;
-
  stick.style.transform=`translate(${dx}px,${dy}px)`;
 }
 
@@ -625,10 +496,8 @@ joystick.addEventListener("pointermove",e=>{
 
 function releaseJoystick(e){
  if(e.pointerId!==joyPointer)return;
-
  joyPointer=null;
- input.x=0;
- input.y=0;
+ input.x=0;input.y=0;
  stick.style.transform="translate(0px,0px)";
 }
 
@@ -642,142 +511,86 @@ function nearestTarget(){
 
  for(const c of cells){
   const d=distance(player,c);
-  if(d<best){
-   best=d;
-   target=c;
-  }
+  if(d<best){best=d;target=c}
  }
 
  if(boss){
   const d=distance(player,boss);
-  if(d<best){
-   best=d;
-   target=boss;
-  }
+  if(d<best){best=d;target=boss}
  }
 
  return target;
 }
 
-// 발사 개수
 function cardShotCount(){
- return Math.min(
-  8,
-  (level>=100?4:1)+cardStats.extraShots
- );
+ return Math.min(8,(level>=100?4:1)+cardStats.extraShots);
 }
 
-// 일반 공격
+// 공격
 function shootPlayer(now){
  const boost=now<abilityEnd;
  const cooldown=boost?0:attackCooldown()*1000;
-
  if(now-lastShot<cooldown)return;
 
  const target=nearestTarget();
  if(!target)return;
 
- const angle=Math.atan2(
-  target.y-player.y,
-  target.x-player.x
- );
-
+ const angle=Math.atan2(target.y-player.y,target.x-player.x);
  const count=cardShotCount();
 
  for(let i=0;i<count;i++){
-  const offset=(i-(count-1)/2)*.13;
-  const a=angle+offset;
-
+  const a=angle+(i-(count-1)/2)*.13;
   playerBullets.push({
-   x:player.x,
-   y:player.y,
-   vx:Math.cos(a)*520,
-   vy:Math.sin(a)*520,
-   r:boost?9:4,
-   damage:boost?20:attackDamage(),
-   life:2,
-   star:boost
+   x:player.x,y:player.y,
+   vx:Math.cos(a)*520,vy:Math.sin(a)*520,
+   r:boost?9:4,damage:boost?20:attackDamage(),
+   life:2,star:boost
   });
  }
-
  lastShot=now;
 }
 
 function shootPlayerRapid(now){
  if(now-lastShot<80)return;
-
  const target=nearestTarget();
  if(!target)return;
 
- const angle=Math.atan2(
-  target.y-player.y,
-  target.x-player.x
- );
-
+ const angle=Math.atan2(target.y-player.y,target.x-player.x);
  const count=cardShotCount();
 
  for(let i=0;i<count;i++){
-  const offset=(i-(count-1)/2)*.13;
-  const a=angle+offset;
-
+  const a=angle+(i-(count-1)/2)*.13;
   playerBullets.push({
-   x:player.x,
-   y:player.y,
-   vx:Math.cos(a)*520,
-   vy:Math.sin(a)*520,
-   r:4,
-   damage:attackDamage(),
-   life:2,
-   star:false
+   x:player.x,y:player.y,
+   vx:Math.cos(a)*520,vy:Math.sin(a)*520,
+   r:4,damage:attackDamage(),life:2,star:false
   });
  }
-
  lastShot=now;
 }
 
 function shootEnemy(c){
- const a=Math.atan2(
-  player.y-c.y,
-  player.x-c.x
- );
-
+ const a=Math.atan2(player.y-c.y,player.x-c.x);
  enemyBullets.push({
-  x:c.x,
-  y:c.y,
-  vx:Math.cos(a)*230,
-  vy:Math.sin(a)*230,
-  r:5,
-  damage:c.elite?15:10,
-  life:5,
-  boss:false
+  x:c.x,y:c.y,
+  vx:Math.cos(a)*230,vy:Math.sin(a)*230,
+  r:5,damage:c.elite?15:10,life:5,boss:false
  });
 }
 
 function shootBoss(b){
- const a=Math.atan2(
-  player.y-b.y,
-  player.x-b.x
- );
-
+ const a=Math.atan2(player.y-b.y,player.x-b.x);
  enemyBullets.push({
-  x:b.x,
-  y:b.y,
-  vx:Math.cos(a)*210,
-  vy:Math.sin(a)*210,
-  angle:a,
-  w:27,
-  h:9,
-  damage:30,
-  life:5,
-  boss:true
+  x:b.x,y:b.y,
+  vx:Math.cos(a)*210,vy:Math.sin(a)*210,
+  angle:a,w:27,h:9,damage:30,life:5,boss:true
  });
 }
 
-// 플레이어 탄환 업데이트
+// 플레이어 탄환
 function updatePlayerBullets(dt){
  for(let i=playerBullets.length-1;i>=0;i--){
   const b=playerBullets[i];
-
   b.x+=b.vx*dt;
   b.y+=b.vy*dt;
   b.life-=dt;
@@ -802,51 +615,41 @@ function updatePlayerBullets(dt){
   }
 
   if(!hit&&boss){
-   if(
-    Math.abs(b.x-boss.x)<boss.size/2+b.r&&
-    Math.abs(b.y-boss.y)<boss.size/2+b.r
-   ){
+   if(Math.abs(b.x-boss.x)<boss.size/2+b.r&&Math.abs(b.y-boss.y)<boss.size/2+b.r){
     boss.hp-=b.damage;
     hit=true;
 
     if(boss.hp<=0){
-     // 보스 위치를 먼저 저장
      const bx=boss.x;
      const by=boss.y;
 
-     gainXP(100);
      foods.push(makeDrop(bx,by,100));
 
-     // 보스 처치 즉시 자석 생성
+     // 보스 처치 시 자석 생성
      magnets.push({
       x:bx,
       y:by,
-      r:18
+      r:25,
+      bornAt:performance.now()
      });
 
      boss=null;
      $("bossHUD").style.display="none";
-
-     showNotice("★ BOSS DEFEATED! MAGNET DROP!");
+     showNotice("★ BOSS DEFEATED! MAGNET APPEARED!");
     }
    }
   }
 
-  if(
-   hit||b.life<=0||
-   b.x<0||b.x>WORLD||
-   b.y<0||b.y>WORLD
-  ){
+  if(hit||b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD){
    playerBullets.splice(i,1);
   }
  }
 }
 
-// 적 탄환 업데이트
+// 적 탄환
 function updateEnemyBullets(dt,now){
  for(let i=enemyBullets.length-1;i>=0;i--){
   const b=enemyBullets[i];
-
   b.x+=b.vx*dt;
   b.y+=b.vy*dt;
   b.life-=dt;
@@ -856,16 +659,12 @@ function updateEnemyBullets(dt,now){
   if(b.boss){
    const dx=player.x-b.x;
    const dy=player.y-b.y;
-
    const cos=Math.cos(-b.angle);
    const sin=Math.sin(-b.angle);
-
    const lx=dx*cos-dy*sin;
    const ly=dx*sin+dy*cos;
-
    const cx=Math.max(-b.w/2,Math.min(b.w/2,lx));
    const cy=Math.max(-b.h/2,Math.min(b.h/2,ly));
-
    hit=Math.hypot(lx-cx,ly-cy)<player.r;
   }else{
    hit=distance(player,b)<player.r+b.r;
@@ -877,11 +676,7 @@ function updateEnemyBullets(dt,now){
    continue;
   }
 
-  if(
-   b.life<=0||
-   b.x<0||b.x>WORLD||
-   b.y<0||b.y>WORLD
-  ){
+  if(b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD){
    enemyBullets.splice(i,1);
   }
  }
@@ -906,14 +701,12 @@ function activateBox(now){
 
   for(let i=cells.length-1;i>=0;i--){
    const c=cells[i];
-
    if(distance(player,c)<=350){
     foods.push(makeDrop(c.x,c.y,c.r));
     cells.splice(i,1);
     eaten++;
    }
   }
-
   showNotice("상자 효과: 주변 적 섬멸!");
  }
 }
@@ -931,14 +724,16 @@ function updateBossHUD(){
 }
 
 // 자석 획득
-function updateMagnets(){
+function updateMagnets(now){
  for(let i=magnets.length-1;i>=0;i--){
   const m=magnets[i];
 
-  const range=player.r+m.r+cardStats.magnetRange;
+  // 생성 후 1초 동안은 획득되지 않음
+  if(now-m.bornAt<1000)continue;
+
+  const range=65+cardStats.magnetRange;
 
   if(distance(player,m)<range){
-   // 먹이를 먼저 복사하고 배열을 비운다
    const collected=foods.slice();
    foods=[];
 
@@ -947,11 +742,10 @@ function updateMagnets(){
    }
 
    magnets.splice(i,1);
-
    showNotice("★ MAGNET! ALL FOOD ABSORBED!");
-
-   // 흡수 후 먹이가 다시 생기도록 함
    updateHUD();
+
+   if(cardOpen)break;
   }
  }
 }
@@ -971,41 +765,23 @@ function update(dt,now){
  if(keys["arrowdown"]||keys["s"])dy++;
 
  const len=Math.hypot(dx,dy);
+ if(len>1){dx/=len;dy/=len}
 
- if(len>1){
-  dx/=len;
-  dy/=len;
- }
-
- const speed=player.speed*
-  (1+cardStats.speed)*
+ const speed=player.speed*(1+cardStats.speed)*
   (now<boxEffectEnd&&boxEffect==="speed"?1.5:1);
 
- player.x=Math.max(
-  player.r,
-  Math.min(WORLD-player.r,player.x+dx*speed*dt)
- );
-
- player.y=Math.max(
-  player.r,
-  Math.min(WORLD-player.r,player.y+dy*speed*dt)
- );
+ player.x=Math.max(player.r,Math.min(WORLD-player.r,player.x+dx*speed*dt));
+ player.y=Math.max(player.r,Math.min(WORLD-player.r,player.y+dy*speed*dt));
 
  regenerate(now,dt);
 
  if(cardStats.regen>0&&now-lastDamageTime>=3000){
-  player.hp=Math.min(
-   player.maxHp,
-   player.hp+cardStats.regen*dt
-  );
+  player.hp=Math.min(player.maxHp,player.hp+cardStats.regen*dt);
  }
 
  if(attackHeld){
-  if(now<boxEffectEnd&&boxEffect==="rapid"){
-   shootPlayerRapid(now);
-  }else{
-   shootPlayer(now);
-  }
+  if(now<boxEffectEnd&&boxEffect==="rapid")shootPlayerRapid(now);
+  else shootPlayer(now);
  }
 
  // 먹이
@@ -1015,24 +791,16 @@ function update(dt,now){
   if(distance(player,f)<player.r+f.r){
    gainXP(f.xp);
    foods.splice(i,1);
-
    if(cardOpen)break;
   }
  }
 
- while(foods.length<320){
-  foods.push(makeFood());
- }
-
+ while(foods.length<320)foods.push(makeFood());
  if(cardOpen)return;
 
  // 적 생성
  spawnTimer+=dt;
-
- const limit=Math.min(
-  50,
-  12+Math.floor(elapsed/30)*3
- );
+ const limit=Math.min(50,12+Math.floor(elapsed/30)*3);
 
  if(spawnTimer>=3&&cells.length<limit){
   cells.push(makeCell());
@@ -1041,13 +809,9 @@ function update(dt,now){
 
  // 상자 생성
  boxTimer+=dt;
-
  if(boxTimer>=1){
   boxTimer=0;
-
-  if(boxes.length<2&&Math.random()<.003){
-   boxes.push(makeBox());
-  }
+  if(boxes.length<2&&Math.random()<.003)boxes.push(makeBox());
  }
 
  // 상자 획득
@@ -1064,7 +828,6 @@ function update(dt,now){
 
   let vx=Math.cos(c.angle);
   let vy=Math.sin(c.angle);
-
   const d=distance(player,c);
 
   if(d<300){
@@ -1079,12 +842,10 @@ function update(dt,now){
 
   c.x+=vx*c.speed*dt;
   c.y+=vy*c.speed*dt;
-
   c.x=Math.max(c.r,Math.min(WORLD-c.r,c.x));
   c.y=Math.max(c.r,Math.min(WORLD-c.r,c.y));
 
   c.shootTimer-=dt;
-
   if(c.shootTimer<=0&&d<650){
    shootEnemy(c);
    c.shootTimer=2;
@@ -1099,6 +860,7 @@ function update(dt,now){
  }
 
  updatePlayerBullets(dt);
+ if(cardOpen)return;
 
  // 보스 2분 간격
  if(elapsed>=nextBossTime&&!boss){
@@ -1117,40 +879,32 @@ function update(dt,now){
   boss.y+=dy/d*boss.speed*dt;
 
   boss.shootTimer-=dt;
-
   if(boss.shootTimer<=0){
    shootBoss(boss);
    boss.shootTimer=1.5;
   }
 
-  if(
-   Math.abs(player.x-boss.x)<boss.size/2+player.r&&
-   Math.abs(player.y-boss.y)<boss.size/2+player.r&&
-   now-lastContact>1000
-  ){
+  if(Math.abs(player.x-boss.x)<boss.size/2+player.r&&
+     Math.abs(player.y-boss.y)<boss.size/2+player.r&&
+     now-lastContact>1000){
    takeDamage(30,now);
    lastContact=now;
   }
  }
 
  updateEnemyBullets(dt,now);
-
- // 자석 처리
- updateMagnets();
+ updateMagnets(now);
 
  updateBossHUD();
  updateHUD();
  updateAbilityButton(now);
 
- if(now>noticeEnd){
-  $("notice").textContent="";
- }
+ if(now>noticeEnd)$("notice").textContent="";
 }
 
 // 게임 오버
 function endGame(){
  if(!running)return;
-
  running=false;
 
  $("result").textContent=
@@ -1161,7 +915,7 @@ function endGame(){
  $("gameOver").classList.remove("hidden");
 }
 
-// 셀 그리기
+// 세포 그리기
 function drawCell(x,y,r,color,flash=0){
  ctx.beginPath();
  ctx.arc(x,y,r,0,Math.PI*2);
@@ -1189,7 +943,6 @@ function drawStar(x,y,r,color){
   const rr=i%2===0?r:r*.45;
   const px=Math.cos(a)*rr;
   const py=Math.sin(a)*rr;
-
   if(i===0)ctx.moveTo(px,py);
   else ctx.lineTo(px,py);
  }
@@ -1205,23 +958,18 @@ function drawStar(x,y,r,color){
 // 보스
 function drawBoss(b){
  const s=b.size;
-
  ctx.save();
  ctx.shadowColor="#39ff65";
  ctx.shadowBlur=25;
-
  ctx.fillStyle="#20e84d";
  ctx.fillRect(b.x-s/2,b.y-s/2,s,s);
-
  ctx.shadowBlur=0;
  ctx.strokeStyle="#b5ffbd";
  ctx.lineWidth=3;
  ctx.strokeRect(b.x-s/2,b.y-s/2,s,s);
-
  ctx.fillStyle="#102116";
  ctx.fillRect(b.x-17,b.y-9,8,8);
  ctx.fillRect(b.x+9,b.y-9,8,8);
-
  ctx.restore();
 }
 
@@ -1254,46 +1002,64 @@ function drawBullet(b){
 // 상자
 function drawBox(b){
  ctx.save();
-
  ctx.shadowColor="#ffffff";
  ctx.shadowBlur=15;
  ctx.fillStyle="#eee";
  ctx.fillRect(b.x-11,b.y-11,22,22);
-
  ctx.shadowBlur=0;
  ctx.strokeStyle="#b4a5ff";
  ctx.lineWidth=3;
  ctx.strokeRect(b.x-11,b.y-11,22,22);
-
  ctx.fillStyle="#555";
  ctx.font="bold 16px Arial";
  ctx.textAlign="center";
  ctx.textBaseline="middle";
  ctx.fillText("?",b.x,b.y);
-
  ctx.restore();
 }
 
 // 자석
-function drawMagnet(m){
+function drawMagnet(m,now){
  ctx.save();
 
- ctx.shadowColor="#ffe600";
- ctx.shadowBlur=22;
+ const pulse=1+Math.sin(now/130)*.12;
+ ctx.translate(m.x,m.y);
+ ctx.scale(pulse,pulse);
 
+ ctx.shadowColor="#ffe600";
+ ctx.shadowBlur=30;
  ctx.fillStyle="#ffe600";
  ctx.beginPath();
- ctx.arc(m.x,m.y,m.r,0,Math.PI*2);
+ ctx.arc(0,0,27,0,Math.PI*2);
  ctx.fill();
 
  ctx.shadowBlur=0;
- ctx.fillStyle="#594500";
- ctx.font="bold 17px Arial";
+ ctx.fillStyle="#493900";
+ ctx.font="bold 24px Arial";
  ctx.textAlign="center";
  ctx.textBaseline="middle";
- ctx.fillText("M",m.x,m.y);
+ ctx.fillText("M",0,1);
 
  ctx.restore();
+}
+
+// 플레이어 체력바
+function drawPlayerHealthBar(){
+ const barW=44;
+ const barH=6;
+ const hpRatio=Math.max(0,player.hp/player.maxHp);
+ const barX=player.x-barW/2;
+ const barY=player.y-PLAYER_SIZE-17;
+
+ ctx.fillStyle="#222";
+ ctx.fillRect(barX,barY,barW,barH);
+
+ ctx.fillStyle=hpRatio<.3?"#ff4444":"#50e58a";
+ ctx.fillRect(barX,barY,barW*hpRatio,barH);
+
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=1;
+ ctx.strokeRect(barX,barY,barW,barH);
 }
 
 // 화면 그리기
@@ -1345,12 +1111,10 @@ function draw(now){
    ctx.beginPath();
    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
    ctx.fillStyle=f.color;
-
    if(f.special){
     ctx.shadowColor="#ffe600";
     ctx.shadowBlur=18;
    }
-
    ctx.fill();
    ctx.shadowBlur=0;
   }
@@ -1360,24 +1124,16 @@ function draw(now){
  for(const b of boxes)drawBox(b);
 
  // 자석
- for(const m of magnets)drawMagnet(m);
+ for(const m of magnets)drawMagnet(m,now);
 
  // 적
  for(const c of cells){
   drawCell(c.x,c.y,c.r,c.color,c.hitFlash);
-
   const bw=c.r*2;
-
   ctx.fillStyle="#222";
   ctx.fillRect(c.x-bw/2,c.y-c.r-9,bw,4);
-
   ctx.fillStyle=c.elite?"#eeeeff":"#ff6969";
-  ctx.fillRect(
-   c.x-bw/2,
-   c.y-c.r-9,
-   bw*Math.max(0,c.hp/120),
-   4
-  );
+  ctx.fillRect(c.x-bw/2,c.y-c.r-9,bw*Math.max(0,c.hp/120),4);
  }
 
  if(boss)drawBoss(boss);
@@ -1397,24 +1153,15 @@ function draw(now){
 
  // 폭주 효과
  const boost=now<abilityEnd;
-
  if(boost){
   ctx.beginPath();
-  ctx.arc(
-   player.x,
-   player.y,
-   PLAYER_SIZE+12+Math.sin(now/60)*4,
-   0,
-   Math.PI*2
-  );
+  ctx.arc(player.x,player.y,PLAYER_SIZE+12+Math.sin(now/60)*4,0,Math.PI*2);
   ctx.strokeStyle="#c5a5ff";
   ctx.lineWidth=4;
   ctx.stroke();
  }
 
- const color=level>=100?"#9b42ff":
-  boost?"#d7baff":"#8ee9a8";
-
+ const color=level>=100?"#9b42ff":boost?"#d7baff":"#8ee9a8";
  drawCell(player.x,player.y,PLAYER_SIZE,color);
 
  if(level>=100){
@@ -1428,8 +1175,10 @@ function draw(now){
   ctx.shadowBlur=0;
  }
 
- ctx.restore();
+ // 플레이어 머리 위 체력바
+ drawPlayerHealthBar();
 
+ ctx.restore();
  requestAnimationFrame(draw);
 }
 
@@ -1437,9 +1186,7 @@ function draw(now){
 function loop(now){
  const dt=Math.min((now-lastFrame)/1000||0,.04);
  lastFrame=now;
-
  update(dt,now);
-
  requestAnimationFrame(loop);
 }
 
@@ -1448,12 +1195,8 @@ $("restartButton").onclick=resetGame;
 
 // 초기 데이터
 player={
- x:WORLD/2,
- y:WORLD/2,
- r:PLAYER_SIZE,
- speed:190,
- hp:50,
- maxHp:50
+ x:WORLD/2,y:WORLD/2,r:PLAYER_SIZE,
+ speed:190,hp:50,maxHp:50
 };
 
 foods=Array.from({length:320},makeFood);
