@@ -1792,7 +1792,6 @@ cardStats.cooldown = 0;
 // ==========================================
 // UPDATE 2 COMPLETE
 // ==========================================
-
 // 게임 루프
 function loop(now){
  const dt=Math.min((now-lastFrame)/1000||0,.04);
