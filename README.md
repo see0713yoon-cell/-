@@ -1689,6 +1689,110 @@ resetGame=function(){
 
  cardScreen.classList.add("hidden");
 };
+ 
+// ==========================================
+// UPDATE 2 : 카드 및 자석 오류 수정
+// ==========================================
+
+// 1. 발사속도 카드 정상 작동
+cardStats.cooldown = 0;
+
+const rapidCard = CARD_LIST.find(c => c.name === "신속한 발사");
+
+if(rapidCard){
+ rapidCard.apply = () => {
+  cardStats.cooldown = Math.min(
+   .6,
+   cardStats.cooldown + .15
+  );
+ };
+}
+
+const oldCooldownForCard = attackCooldown;
+
+attackCooldown = function(){
+ return Math.max(
+  .08,
+  oldCooldownForCard() * (1 - cardStats.cooldown)
+ );
+};
+
+// 2. 이동속도 카드 실제 적용
+const updateWithCards = update;
+
+update = function(dt, now){
+ if(cardOpen)return;
+
+ const originalSpeed = player.speed;
+
+ player.speed = originalSpeed * (1 + cardStats.speed);
+
+ try{
+  updateWithCards(dt, now);
+ }finally{
+  player.speed = originalSpeed;
+ }
+};
+
+// 3. 자석 기본 획득 범위 설정
+// 자석 감지 카드를 얻으면 범위가 추가로 증가
+const resetWithFix = resetGame;
+
+resetGame = function(){
+ resetWithFix();
+
+ cardStats.cooldown = 0;
+ cardStats.magnetRange = 80;
+};
+
+// 4. 미니맵에 자석 표시
+const oldDrawMinimap = drawMinimap;
+
+drawMinimap = function(){
+ oldDrawMinimap();
+
+ if(!magnets || !magnets.length)return;
+
+ const sx = miniMap.width / WORLD;
+ const sy = miniMap.height / WORLD;
+
+ for(const m of magnets){
+  miniCtx.save();
+
+  miniCtx.fillStyle = "#ffe600";
+  miniCtx.shadowColor = "#ffe600";
+  miniCtx.shadowBlur = 8;
+
+  miniCtx.beginPath();
+  miniCtx.arc(
+   m.x * sx,
+   m.y * sy,
+   3,
+   0,
+   Math.PI * 2
+  );
+  miniCtx.fill();
+
+  miniCtx.restore();
+ }
+};
+
+// 5. 카드 선택 중 공격 및 이동 방지
+// 기존 카드 선택창과 게임 일시정지 유지
+
+// 6. 초기화 시 능력치 확인
+cardStats.extraShots = 0;
+cardStats.damage = 0;
+cardStats.speed = 0;
+cardStats.maxHP = 0;
+cardStats.xpBonus = 0;
+cardStats.regen = 0;
+cardStats.cooldown = 0;
+
+// ==========================================
+// UPDATE 2 COMPLETE
+// ==========================================
+
 // 게임 루프
 function loop(now){
  const dt=Math.min((now-lastFrame)/1000||0,.04);
