@@ -1,44 +1,66 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>세포들</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101713;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block;width:100vw;height:100dvh}
+
 #hud{position:fixed;top:10px;left:12px;z-index:2;font-size:12px;line-height:1.6;text-shadow:0 1px 4px black;pointer-events:none}
 .bar{width:145px;height:7px;background:#34443a;border-radius:10px;overflow:hidden;margin:2px 0 4px}
 #hpBar{height:100%;background:#50e58a;width:100%}
 #xpBar{height:100%;background:#91edaa;width:0}
+
 #bossHUD{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:180px;text-align:center;z-index:3;display:none;font-size:12px;text-shadow:0 1px 4px black}
 #bossBar{height:9px;background:#34443a;border-radius:10px;overflow:hidden;margin-top:5px}
 #bossFill{height:100%;background:#42ff70;width:100%}
+
 #notice{position:fixed;top:95px;left:50%;transform:translateX(-50%);z-index:4;font-weight:bold;text-shadow:0 0 10px white;text-align:center;pointer-events:none}
+
 #minimap{position:fixed;right:12px;top:12px;width:145px;height:145px;border:2px solid #9bd7a9;border-radius:9px;background:#07110ddd;z-index:3;pointer-events:none}
+
 #joystick{position:fixed;left:25px;bottom:35px;width:120px;height:120px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff50;z-index:3;touch-action:none}
 #stick{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#b7edc8;opacity:.8}
+
 .control{position:fixed;right:24px;width:78px;height:78px;border-radius:50%;font-weight:bold;color:white;z-index:3;touch-action:none}
 #attack{bottom:35px;background:#a33c3c;border:2px solid #ff9b9b}
 #ability{bottom:125px;background:#244c35;border:2px solid #9cffb0}
 #ability.active{background:#b5a0ff;color:#160e2b}
 .control:disabled{opacity:.5}
-.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101713ed;z-index:5;text-align:center;padding:20px}
+
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101713ed;z-index:5;text-align:center;padding:20px;overflow-y:auto}
 .overlay h1{font-size:46px;letter-spacing:5px;color:#a4edb5;margin:0}
 .overlay p{color:#b7c7bb;line-height:1.8}
-.overlay button{margin-top:22px;padding:15px 55px;border:0;border-radius:12px;background:#8de6a4;color:#102116;font-size:19px;font-weight:bold}
+.overlay button{margin-top:12px;padding:14px 35px;border:0;border-radius:12px;background:#8de6a4;color:#102116;font-size:17px;font-weight:bold}
+.overlay input{width:220px;padding:12px;border:0;border-radius:8px;margin-top:12px;text-align:center;font-size:16px}
 .hidden{display:none!important}
+
 #cardScreen{position:fixed;inset:0;z-index:20;background:#07110df5;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;text-align:center}
 #cardChoices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .cardChoice{width:150px;min-height:150px;padding:12px;border:2px solid #83d99a;border-radius:15px;background:#1b3024;color:white}
 .cardChoice strong{display:block;color:#a4edb5;font-size:17px;margin-bottom:12px}
 .cardChoice button{padding:10px;border:0;border-radius:8px;background:#8de6a4;margin-top:12px;font-weight:bold}
 @media(max-width:450px){.cardChoice{width:29%;min-width:95px;font-size:12px}}
+
+#roomHUD{
+ position:fixed;top:165px;right:12px;z-index:4;
+ background:#07110ddd;border:1px solid #83d99a;
+ border-radius:9px;padding:8px;font-size:12px;text-align:center;
+}
+#leaveRoom{
+ display:block;margin-top:6px;padding:5px 10px;border:0;
+ border-radius:6px;background:#a33c3c;color:white;
+}
+#roomStatus{font-size:12px;max-width:260px;word-break:break-all}
 </style>
 </head>
+
 <body>
+
 <canvas id="game"></canvas>
 <canvas id="minimap" width="145" height="145"></canvas>
 
@@ -56,12 +78,20 @@ canvas{display:block;width:100vw;height:100dvh}
  <div>처치한 적: <span id="eaten">0</span></div>
 </div>
 
+<div id="roomHUD" class="hidden">
+ <div>멀티플레이 방</div>
+ <strong id="roomCodeText"></strong>
+ <button id="leaveRoom">방 나가기</button>
+</div>
+
 <div id="bossHUD">
  <div>☠ NEON CELL BOSS</div>
  <div id="bossHP">10000 / 10000</div>
  <div id="bossBar"><div id="bossFill"></div></div>
 </div>
+
 <div id="notice"></div>
+
 <div id="joystick"><div id="stick"></div></div>
 <button id="ability" class="control">폭주<br>READY</button>
 <button id="attack" class="control">공격<br>FIRE</button>
@@ -69,13 +99,25 @@ canvas{display:block;width:100vw;height:100dvh}
 <div class="overlay" id="startScreen">
  <h1>세포들</h1>
  <p>먹고 성장하라.<br>더 강한 적에게 맞서라.<br>그리고 살아남아라.</p>
- <button id="startButton">게임 시작</button>
+
+ <input id="playerNameInput" maxlength="12" placeholder="닉네임 입력">
+
+ <button id="singleButton">싱글 플레이</button>
+ <button id="createRoomButton">멀티플레이 방 만들기</button>
+
+ <input id="roomCodeInput" maxlength="6" placeholder="6자리 방 코드">
+ <button id="joinRoomButton">방 참가</button>
+
+ <p id="roomStatus"></p>
 </div>
+
 <div class="overlay hidden" id="gameOver">
  <h1>GAME OVER</h1>
  <p id="result"></p>
  <button id="restartButton">다시 시작</button>
+ <button id="backButton">처음 화면으로</button>
 </div>
+
 <div id="cardScreen" class="hidden">
  <h1 style="color:#a4edb5">ABILITY SELECT</h1>
  <p>새로운 능력을 선택하세요!</p>
@@ -83,27 +125,260 @@ canvas{display:block;width:100vw;height:100dvh}
  <p>능력 카드 선택 중에는 게임이 일시정지됩니다.</p>
 </div>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-const mini=document.getElementById("minimap"),mc=mini.getContext("2d");
+// ======================================
+// FIREBASE 설정
+// ======================================
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCC5XsaJZBUUojEoWN947ypxVsInTUDCfM",
+ authDomain: "cell---game.firebaseapp.com",
+ databaseURL: "https://cell---game-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "cell---game",
+ storageBucket: "cell---game.firebasestorage.app",
+ messagingSenderId: "464045105160",
+ appId: "1:464045105160:web:82e49d956dc8575ebcb1bd"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+let myUid = null;
+let playerName = "플레이어";
+let roomCode = "";
+let multiplayer = false;
+let playerRef = null;
+let playersRef = null;
+let remotePlayers = {};
+let networkTimer = 0;
+let lastNetworkUpdate = 0;
+let roomListener = null;
+
+// ======================================
+// FIREBASE 멀티플레이
+// ======================================
+
+async function ensureLogin(){
+ if(!auth.currentUser){
+  await auth.signInAnonymously();
+ }
+ myUid = auth.currentUser.uid;
+}
+
+function makeRoomCode(){
+ const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let code = "";
+
+ for(let i=0;i<6;i++){
+  code += chars[Math.floor(Math.random()*chars.length)];
+ }
+
+ return code;
+}
+
+async function createRoom(){
+ await ensureLogin();
+
+ let code = null;
+
+ for(let i=0;i<10;i++){
+  const candidate = makeRoomCode();
+  const snapshot = await db.ref("rooms/"+candidate).once("value");
+
+  if(!snapshot.exists()){
+   code = candidate;
+   break;
+  }
+ }
+
+ if(!code) throw new Error("방 생성에 실패했습니다.");
+
+ await db.ref("rooms/"+code).set({
+  host:myUid,
+  createdAt:Date.now()
+ });
+
+ await enterRoom(code);
+ return code;
+}
+
+async function enterRoom(code){
+ await ensureLogin();
+
+ const room = db.ref("rooms/"+code);
+ const snapshot = await room.once("value");
+
+ if(!snapshot.exists()){
+  throw new Error("존재하지 않는 방입니다.");
+ }
+
+ await leaveRoom(false);
+
+ roomCode = code;
+ multiplayer = true;
+
+ playersRef = room.child("players");
+ playerRef = playersRef.child(myUid);
+
+ await playerRef.set({
+  name:playerName,
+  x:1300,
+  y:1300,
+  hp:50,
+  maxHp:50,
+  r:12,
+  level:1,
+  alive:true
+ });
+
+ playerRef.onDisconnect().remove();
+
+ roomListener = playersRef.on("value",snap=>{
+  const data = {};
+
+  snap.forEach(child=>{
+   if(child.key!==myUid){
+    data[child.key]=child.val();
+   }
+  });
+
+  remotePlayers=data;
+ });
+
+ $("roomCodeText").textContent=code;
+ $("roomHUD").classList.remove("hidden");
+
+ resetGame();
+ syncNetwork(true);
+
+ notice("방 참가 완료!");
+}
+
+async function leaveRoom(removeNode=true){
+ if(playersRef && roomListener){
+  playersRef.off("value",roomListener);
+ }
+
+ if(playerRef){
+  try{
+   if(removeNode) await playerRef.remove();
+  }catch(e){
+   console.log(e);
+  }
+ }
+
+ playerRef=null;
+ playersRef=null;
+ roomListener=null;
+ remotePlayers={};
+ multiplayer=false;
+ roomCode="";
+
+ $("roomHUD").classList.add("hidden");
+}
+
+function syncNetwork(force=false){
+ if(!multiplayer || !playerRef || !player) return;
+
+ const now=performance.now();
+
+ if(!force && now-lastNetworkUpdate<100) return;
+
+ lastNetworkUpdate=now;
+
+ playerRef.update({
+  name:playerName,
+  x:player.x,
+  y:player.y,
+  hp:player.hp,
+  maxHp:player.maxHp,
+  r:player.r,
+  level:level,
+  alive:running
+ }).catch(e=>console.log("동기화 오류:",e));
+}
+
+// ======================================
+// 게임 기본 설정
+// ======================================
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const mini=document.getElementById("minimap");
+const mc=mini.getContext("2d");
+
 const $=id=>document.getElementById(id);
+
 let W,H,dpr,WORLD=2600;
+
 function resize(){
- W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
- canvas.width=W*dpr;canvas.height=H*dpr;
+ W=innerWidth;
+ H=innerHeight;
+ dpr=Math.min(devicePixelRatio||1,2);
+
+ canvas.width=W*dpr;
+ canvas.height=H*dpr;
+
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-addEventListener("resize",resize);resize();
+
+addEventListener("resize",resize);
+resize();
 
 let player,foods,cells,playerBullets,enemyBullets,boxes,magnets,boss;
-let running=false,elapsed=0,startTime=0,lastFrame=0;
-let xp=0,level=1,eaten=0,abilityEnd=0,abilityReady=0,lastShot=0;
-let lastDamageTime=0,lastContact=0,nextBossTime=120,spawnTimer=0,boxTimer=0;
-let boxEffect="",boxEffectEnd=0,killEffectEnd=0,noticeEnd=0;
-let attackHeld=false,joyPointer=null,cardOpen=false,cardQueue=0;
-const input={x:0,y:0},keys={};
+
+let running=false;
+let elapsed=0;
+let startTime=0;
+let lastFrame=0;
+
+let xp=0;
+let level=1;
+let eaten=0;
+
+let abilityEnd=0;
+let abilityReady=0;
+let lastShot=0;
+
+let lastDamageTime=0;
+let lastContact=0;
+let nextBossTime=120;
+let spawnTimer=0;
+let boxTimer=0;
+
+let boxEffect="";
+let boxEffectEnd=0;
+let killEffectEnd=0;
+let noticeEnd=0;
+
+let attackHeld=false;
+let joyPointer=null;
+let cardOpen=false;
+let cardQueue=0;
+
+const input={x:0,y:0};
+const keys={};
+
 const COLORS=["#e87575","#8b83df","#e8a45f","#62c8bb","#d47db7"];
-const stats={extraShots:0,damage:0,speed:0,xpBonus:0,magnetRange:0,regen:0,cooldown:0};
+
+const stats={
+ extraShots:0,
+ damage:0,
+ speed:0,
+ xpBonus:0,
+ magnetRange:0,
+ regen:0,
+ cooldown:0
+};
+
 let acquiredCards=[];
 
 const cards=[
@@ -123,6 +398,7 @@ const cards=[
 
 const rand=(a,b)=>Math.random()*(b-a)+a;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
 const required=()=>8+(level-1)*5;
 const power=()=>8+level*4;
 const damage=()=>10+Math.floor(level/10)*5+stats.damage;
@@ -130,324 +406,1190 @@ const cooldown=()=>Math.max(.08,(1-Math.floor(level/10)*.1)*(1-stats.cooldown));
 
 function food(){
  let special=Math.random()<.07;
- return {x:rand(30,WORLD-30),y:rand(30,WORLD-30),r:special?6:Math.max(1.5,4.5-level*.22),color:special?"#ffe600":["#f5d76e","#e9a2d0","#8ed9e9","#b4ed91"][Math.floor(rand(0,4))],xp:special?10:1,special};
+
+ return {
+  x:rand(30,WORLD-30),
+  y:rand(30,WORLD-30),
+  r:special?6:Math.max(1.5,4.5-level*.22),
+  color:special?"#ffe600":["#f5d76e","#e9a2d0","#8ed9e9","#b4ed91"][Math.floor(rand(0,4))],
+  xp:special?10:1,
+  special
+ };
 }
-function drop(x,y,r){return {x,y,r:Math.max(4,r*.45),xp:3+Math.floor(r/5),triangle:true,color:"#a6f4a6"}}
+
+function drop(x,y,r){
+ return {
+  x,y,
+  r:Math.max(4,r*.45),
+  xp:3+Math.floor(r/5),
+  triangle:true,
+  color:"#a6f4a6"
+ };
+}
+
 function makeCell(){
- let elite=Math.random()<.12,r=rand(9,43);
- return {x:rand(50,WORLD-50),y:rand(50,WORLD-50),r,hp:120,speed:rand(25,65)*(elite?1.15:1),elite,angle:rand(0,6.28),turn:rand(-1,1),color:elite?"#fff":COLORS[Math.floor(rand(0,5))],shootTimer:rand(0,2),hitFlash:0};
+ let elite=Math.random()<.12;
+ let r=rand(9,43);
+
+ return {
+  x:rand(50,WORLD-50),
+  y:rand(50,WORLD-50),
+  r,
+  hp:120,
+  speed:rand(25,65)*(elite?1.15:1),
+  elite,
+  angle:rand(0,6.28),
+  turn:rand(-1,1),
+  color:elite?"#fff":COLORS[Math.floor(rand(0,5))],
+  shootTimer:rand(0,2),
+  hitFlash:0
+ };
 }
+
 function makeBoss(){
  let a=rand(0,6.28);
- return {x:Math.max(100,Math.min(WORLD-100,player.x+Math.cos(a)*500)),y:Math.max(100,Math.min(WORLD-100,player.y+Math.sin(a)*500)),size:75,hp:10000,maxHp:10000,speed:35,shootTimer:0};
+
+ return {
+  x:Math.max(100,Math.min(WORLD-100,player.x+Math.cos(a)*500)),
+  y:Math.max(100,Math.min(WORLD-100,player.y+Math.sin(a)*500)),
+  size:75,
+  hp:10000,
+  maxHp:10000,
+  speed:35,
+  shootTimer:0
+ };
 }
-function notice(t){$("notice").textContent=t;noticeEnd=performance.now()+1800}
+
+function notice(t){
+ $("notice").textContent=t;
+ noticeEnd=performance.now()+1800;
+}
+
+// ======================================
+// 게임 초기화
+// ======================================
 
 function resetGame(){
- player={x:1300,y:1300,r:12,speed:190,hp:50,maxHp:50};
- foods=Array.from({length:320},food);cells=Array.from({length:12},makeCell);
- playerBullets=[];enemyBullets=[];boxes=[];magnets=[];boss=null;
- xp=0;level=1;eaten=0;elapsed=0;abilityEnd=0;abilityReady=0;lastShot=0;
- lastDamageTime=0;lastContact=0;nextBossTime=120;spawnTimer=0;boxTimer=0;
- boxEffect="";boxEffectEnd=0;killEffectEnd=0;attackHeld=false;
+ player={
+  x:1300,
+  y:1300,
+  r:12,
+  speed:190,
+  hp:50,
+  maxHp:50
+ };
+
+ foods=Array.from({length:320},food);
+ cells=Array.from({length:12},makeCell);
+
+ playerBullets=[];
+ enemyBullets=[];
+ boxes=[];
+ magnets=[];
+ boss=null;
+
+ xp=0;
+ level=1;
+ eaten=0;
+ elapsed=0;
+
+ abilityEnd=0;
+ abilityReady=0;
+ lastShot=0;
+
+ lastDamageTime=0;
+ lastContact=0;
+ nextBossTime=120;
+ spawnTimer=0;
+ boxTimer=0;
+
+ boxEffect="";
+ boxEffectEnd=0;
+ killEffectEnd=0;
+ attackHeld=false;
+
  Object.keys(stats).forEach(k=>stats[k]=0);
- acquiredCards=[];cardQueue=0;cardOpen=false;$("cardScreen").classList.add("hidden");
- input.x=0;input.y=0;joyPointer=null;stick.style.transform="translate(0,0)";
- $("bossHUD").style.display="none";$("notice").textContent="";
- startTime=performance.now();running=true;
- $("startScreen").classList.add("hidden");$("gameOver").classList.add("hidden");updateHUD();
+
+ acquiredCards=[];
+ cardQueue=0;
+ cardOpen=false;
+
+ $("cardScreen").classList.add("hidden");
+
+ input.x=0;
+ input.y=0;
+ joyPointer=null;
+ stick.style.transform="translate(0,0)";
+
+ $("bossHUD").style.display="none";
+ $("notice").textContent="";
+
+ startTime=performance.now();
+ running=true;
+
+ $("startScreen").classList.add("hidden");
+ $("gameOver").classList.add("hidden");
+
+ updateHUD();
+ syncNetwork(true);
 }
+
+// ======================================
+// HUD
+// ======================================
+
 function updateHUD(){
  $("hp").textContent=Math.ceil(player.hp)+"/"+player.maxHp;
+
  $("hpBar").style.width=Math.max(0,player.hp/player.maxHp*100)+"%";
+
  $("hpBar").style.background=player.hp/player.maxHp<.3?"#ff5252":"#50e58a";
- $("size").textContent=player.r;$("level").textContent=level;
- $("power").textContent=power();$("damage").textContent=damage();
+
+ $("size").textContent=player.r;
+ $("level").textContent=level;
+ $("power").textContent=power();
+ $("damage").textContent=damage();
  $("cooldown").textContent=cooldown().toFixed(2);
  $("xp").textContent=Math.floor(xp)+"/"+required();
  $("xpBar").style.width=xp/required()*100+"%";
- $("time").textContent=Math.floor(elapsed);$("eaten").textContent=eaten;
+ $("time").textContent=Math.floor(elapsed);
+ $("eaten").textContent=eaten;
 }
+
+// ======================================
+// 능력 카드
+// ======================================
+
 function openCards(){
  if(!running||cardOpen||cardQueue<=0)return;
- cardQueue--;cardOpen=true;$("cardScreen").classList.remove("hidden");
- const area=$("cardChoices");area.innerHTML="";
+
+ cardQueue--;
+ cardOpen=true;
+
+ $("cardScreen").classList.remove("hidden");
+
+ const area=$("cardChoices");
+ area.innerHTML="";
+
  let available=cards.filter(c=>!acquiredCards.includes(c[0]));
+
  if(available.length<3)available=cards;
+
  available.sort(()=>Math.random()-.5).slice(0,3).forEach(c=>{
-  let item=document.createElement("div");item.className="cardChoice";
-  item.innerHTML="<strong>"+c[0]+"</strong><div>"+c[1]+"</div>";
-  let b=document.createElement("button");b.textContent="선택하기";
+  let item=document.createElement("div");
+  item.className="cardChoice";
+
+  let title=document.createElement("strong");
+  title.textContent=c[0];
+
+  let description=document.createElement("div");
+  description.textContent=c[1];
+
+  let b=document.createElement("button");
+  b.textContent="선택하기";
+
   b.onclick=()=>{
-   if(!cardOpen)return;c[2]();acquiredCards.push(c[0]);
-   cardOpen=false;$("cardScreen").classList.add("hidden");
-   notice(c[0]+" 획득!");updateHUD();
+   if(!cardOpen)return;
+
+   c[2]();
+   acquiredCards.push(c[0]);
+
+   cardOpen=false;
+   $("cardScreen").classList.add("hidden");
+
+   notice(c[0]+" 획득!");
+   updateHUD();
+   syncNetwork(true);
+
    if(cardQueue>0)setTimeout(openCards,200);
   };
-  item.appendChild(b);area.appendChild(item);
+
+  item.appendChild(title);
+  item.appendChild(description);
+  item.appendChild(b);
+  area.appendChild(item);
  });
 }
+
 function gainXP(n){
  if(!running)return;
+
  xp+=Math.floor(n*(1+stats.xpBonus));
+
  let up=false;
+
  while(xp>=required()){
-  xp-=required();level++;up=true;
+  xp-=required();
+  level++;
+  up=true;
+
   player.maxHp=50+Math.floor(level/10)*10+(level>=100?50:0);
   player.hp=Math.min(player.maxHp,player.hp+10);
+
   if(level%5===0)cardQueue++;
  }
+
  if(up)notice("LEVEL UP! "+level);
- updateHUD();if(cardQueue&&!cardOpen)openCards();
+
+ updateHUD();
+ syncNetwork();
+
+ if(cardQueue&&!cardOpen)openCards();
 }
+
+// ======================================
+// 게임 종료
+// ======================================
+
 function endGame(){
- if(!running)return;running=false;
- $("result").textContent="생존 시간: "+Math.floor(elapsed)+"초 / 처치한 적: "+eaten+" / 최종 레벨: "+level;
+ if(!running)return;
+
+ running=false;
+
+ $("result").textContent=
+  "생존 시간: "+Math.floor(elapsed)+"초 / 처치한 적: "+eaten+" / 최종 레벨: "+level;
+
  $("gameOver").classList.remove("hidden");
+
+ syncNetwork(true);
 }
+
 function hurt(n,now){
  if(now<abilityEnd)return;
- player.hp-=n;lastDamageTime=now;
- if(player.hp<=0){player.hp=0;updateHUD();endGame()}
+
+ player.hp-=n;
+ lastDamageTime=now;
+
+ if(player.hp<=0){
+  player.hp=0;
+  updateHUD();
+  endGame();
+ }
 }
+
+// ======================================
+// 공격
+// ======================================
+
 function shootEnemy(c){
  let a=Math.atan2(player.y-c.y,player.x-c.x);
- enemyBullets.push({x:c.x,y:c.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:5,damage:c.elite?15:10,life:5});
+
+ enemyBullets.push({
+  x:c.x,y:c.y,
+  vx:Math.cos(a)*230,
+  vy:Math.sin(a)*230,
+  r:5,
+  damage:c.elite?15:10,
+  life:5
+ });
 }
+
 function shootBoss(b){
  let a=Math.atan2(player.y-b.y,player.x-b.x);
- enemyBullets.push({x:b.x,y:b.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,angle:a,w:27,h:9,damage:30,life:5,boss:true});
+
+ enemyBullets.push({
+  x:b.x,y:b.y,
+  vx:Math.cos(a)*210,
+  vy:Math.sin(a)*210,
+  angle:a,
+  w:27,h:9,
+  damage:30,
+  life:5,
+  boss:true
+ });
 }
+
 function nearest(){
- let t=null,best=Infinity;
- for(const c of cells){let d=dist(player,c);if(d<best){best=d;t=c}}
- if(boss){let d=dist(player,boss);if(d<best)t=boss}
+ let t=null;
+ let best=Infinity;
+
+ for(const c of cells){
+  let d=dist(player,c);
+
+  if(d<best){
+   best=d;
+   t=c;
+  }
+ }
+
+ if(boss){
+  let d=dist(player,boss);
+  if(d<best)t=boss;
+ }
+
  return t;
 }
+
 function shoot(now,rapid=false){
  let cd=rapid?80:(now<abilityEnd?0:cooldown()*1000);
+
  if(now-lastShot<cd)return;
- let t=nearest();if(!t)return;
+
+ let t=nearest();
+ if(!t)return;
+
  let a=Math.atan2(t.y-player.y,t.x-player.x);
  let count=Math.min(8,(level>=100?4:1)+stats.extraShots);
+
  for(let i=0;i<count;i++){
   let angle=a+(i-(count-1)/2)*.13;
-  playerBullets.push({x:player.x,y:player.y,vx:Math.cos(angle)*520,vy:Math.sin(angle)*520,r:now<abilityEnd?9:4,damage:now<abilityEnd?20:damage(),life:2,star:now<abilityEnd});
+
+  playerBullets.push({
+   x:player.x,
+   y:player.y,
+   vx:Math.cos(angle)*520,
+   vy:Math.sin(angle)*520,
+   r:now<abilityEnd?9:4,
+   damage:now<abilityEnd?20:damage(),
+   life:2,
+   star:now<abilityEnd
+  });
  }
+
  lastShot=now;
 }
+
+// ======================================
+// 상자 효과
+// ======================================
+
 function activateBox(now){
  let n=Math.floor(Math.random()*3);
- if(n===0){boxEffect="speed";boxEffectEnd=now+5000;notice("이동속도 +50%!")}
- else if(n===1){boxEffect="rapid";boxEffectEnd=now+2000;notice("총알 쿨타임 제거!")}
+
+ if(n===0){
+  boxEffect="speed";
+  boxEffectEnd=now+5000;
+  notice("이동속도 +50%!");
+ }
+ else if(n===1){
+  boxEffect="rapid";
+  boxEffectEnd=now+2000;
+  notice("총알 쿨타임 제거!");
+ }
  else{
   killEffectEnd=now+1000;
-  for(let i=cells.length-1;i>=0;i--)if(dist(player,cells[i])<=350){let c=cells[i];foods.push(drop(c.x,c.y,c.r));cells.splice(i,1);eaten++}
+
+  for(let i=cells.length-1;i>=0;i--){
+   if(dist(player,cells[i])<=350){
+    let c=cells[i];
+    foods.push(drop(c.x,c.y,c.r));
+    cells.splice(i,1);
+    eaten++;
+   }
+  }
+
   notice("주변 적 섬멸!");
  }
 }
+
+// ======================================
+// 게임 업데이트
+// ======================================
+
 function update(dt,now){
  if(!running||cardOpen)return;
+
  elapsed=(now-startTime)/1000;
- let dx=input.x,dy=input.y;
- if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;
- if(keys.w||keys.arrowup)dy--;if(keys.s||keys.arrowdown)dy++;
- let len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
+
+ let dx=input.x;
+ let dy=input.y;
+
+ if(keys.a||keys.arrowleft)dx--;
+ if(keys.d||keys.arrowright)dx++;
+ if(keys.w||keys.arrowup)dy--;
+ if(keys.s||keys.arrowdown)dy++;
+
+ let len=Math.hypot(dx,dy);
+
+ if(len>1){
+  dx/=len;
+  dy/=len;
+ }
+
  let speed=player.speed*(1+stats.speed)*(now<boxEffectEnd&&boxEffect==="speed"?1.5:1);
+
  player.x=Math.max(player.r,Math.min(WORLD-player.r,player.x+dx*speed*dt));
  player.y=Math.max(player.r,Math.min(WORLD-player.r,player.y+dy*speed*dt));
 
- if(now-lastDamageTime>=3000)player.hp=Math.min(player.maxHp,player.hp+(5+stats.regen)*dt);
+ if(now-lastDamageTime>=3000){
+  player.hp=Math.min(player.maxHp,player.hp+(5+stats.regen)*dt);
+ }
+
  if(attackHeld)shoot(now,now<boxEffectEnd&&boxEffect==="rapid");
 
- for(let i=foods.length-1;i>=0;i--)if(dist(player,foods[i])<player.r+foods[i].r){
-  gainXP(foods[i].xp);foods.splice(i,1);if(cardOpen)return;
+ for(let i=foods.length-1;i>=0;i--){
+  if(dist(player,foods[i])<player.r+foods[i].r){
+   gainXP(foods[i].xp);
+   foods.splice(i,1);
+   if(cardOpen)return;
+  }
  }
+
  while(foods.length<320)foods.push(food());
 
  spawnTimer+=dt;
+
  let limit=Math.min(50,12+Math.floor(elapsed/30)*3);
- if(spawnTimer>=3&&cells.length<limit){cells.push(makeCell());spawnTimer=0}
+
+ if(spawnTimer>=3&&cells.length<limit){
+  cells.push(makeCell());
+  spawnTimer=0;
+ }
+
  boxTimer+=dt;
- if(boxTimer>=1){boxTimer=0;if(boxes.length<2&&Math.random()<.003)boxes.push({x:rand(80,WORLD-80),y:rand(80,WORLD-80),r:15})}
- for(let i=boxes.length-1;i>=0;i--)if(dist(player,boxes[i])<player.r+20){boxes.splice(i,1);activateBox(now)}
+
+ if(boxTimer>=1){
+  boxTimer=0;
+
+  if(boxes.length<2&&Math.random()<.003){
+   boxes.push({x:rand(80,WORLD-80),y:rand(80,WORLD-80),r:15});
+  }
+ }
+
+ for(let i=boxes.length-1;i>=0;i--){
+  if(dist(player,boxes[i])<player.r+20){
+   boxes.splice(i,1);
+   activateBox(now);
+  }
+ }
 
  for(const c of cells){
   c.angle+=c.turn*dt*.5;
-  let vx=Math.cos(c.angle),vy=Math.sin(c.angle),d=dist(player,c);
+
+  let vx=Math.cos(c.angle);
+  let vy=Math.sin(c.angle);
+  let d=dist(player,c);
+
   if(d<300){
-   if(c.r>power()){vx=(c.x-player.x)/(d||1);vy=(c.y-player.y)/(d||1)}
-   else{vx=(player.x-c.x)/(d||1);vy=(player.y-c.y)/(d||1)}
+   if(c.r>power()){
+    vx=(c.x-player.x)/(d||1);
+    vy=(c.y-player.y)/(d||1);
+   }
+   else{
+    vx=(player.x-c.x)/(d||1);
+    vy=(player.y-c.y)/(d||1);
+   }
   }
+
   c.x=Math.max(c.r,Math.min(WORLD-c.r,c.x+vx*c.speed*dt));
   c.y=Math.max(c.r,Math.min(WORLD-c.r,c.y+vy*c.speed*dt));
-  c.shootTimer-=dt;if(c.shootTimer<=0&&d<650){shootEnemy(c);c.shootTimer=2}
+
+  c.shootTimer-=dt;
+
+  if(c.shootTimer<=0&&d<650){
+   shootEnemy(c);
+   c.shootTimer=2;
+  }
+
   c.hitFlash=Math.max(0,c.hitFlash-dt);
-  if(d<player.r+c.r&&now-lastContact>1000){hurt(c.elite?15:10,now);lastContact=now}
+
+  if(d<player.r+c.r&&now-lastContact>1000){
+   hurt(c.elite?15:10,now);
+   lastContact=now;
+  }
  }
+
  for(let i=playerBullets.length-1;i>=0;i--){
-  let b=playerBullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let hit=false;
+  let b=playerBullets[i];
+
+  b.x+=b.vx*dt;
+  b.y+=b.vy*dt;
+  b.life-=dt;
+
+  let hit=false;
+
   for(let j=cells.length-1;j>=0;j--){
-   let c=cells[j];if(dist(b,c)<c.r+b.r){
-    c.hp-=b.damage;c.hitFlash=.12;hit=true;
-    if(c.hp<=0){foods.push(drop(c.x,c.y,c.r));cells.splice(j,1);eaten++}
+   let c=cells[j];
+
+   if(dist(b,c)<c.r+b.r){
+    c.hp-=b.damage;
+    c.hitFlash=.12;
+    hit=true;
+
+    if(c.hp<=0){
+     foods.push(drop(c.x,c.y,c.r));
+     cells.splice(j,1);
+     eaten++;
+    }
+
     break;
    }
   }
+
   if(!hit&&boss&&Math.abs(b.x-boss.x)<boss.size/2+b.r&&Math.abs(b.y-boss.y)<boss.size/2+b.r){
-   boss.hp-=b.damage;hit=true;
+   boss.hp-=b.damage;
+   hit=true;
+
    if(boss.hp<=0){
     foods.push(drop(boss.x,boss.y,100));
     magnets.push({x:boss.x,y:boss.y,r:25,bornAt:now});
-    boss=null;$("bossHUD").style.display="none";notice("BOSS DEFEATED! MAGNET!");
+    boss=null;
+    $("bossHUD").style.display="none";
+    notice("BOSS DEFEATED! MAGNET!");
    }
   }
-  if(hit||b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD)playerBullets.splice(i,1);
+
+  if(hit||b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD){
+   playerBullets.splice(i,1);
+  }
  }
- if(elapsed>=nextBossTime&&!boss){boss=makeBoss();nextBossTime+=120;enemyBullets=[];notice("WARNING! BOSS APPEARED!")}
+
+ if(elapsed>=nextBossTime&&!boss){
+  boss=makeBoss();
+  nextBossTime+=120;
+  enemyBullets=[];
+  notice("WARNING! BOSS APPEARED!");
+ }
+
  if(boss){
-  let dx=player.x-boss.x,dy=player.y-boss.y,d=Math.hypot(dx,dy)||1;
-  boss.x+=dx/d*boss.speed*dt;boss.y+=dy/d*boss.speed*dt;
-  boss.shootTimer-=dt;if(boss.shootTimer<=0){shootBoss(boss);boss.shootTimer=1.5}
-  if(Math.abs(player.x-boss.x)<boss.size/2+player.r&&Math.abs(player.y-boss.y)<boss.size/2+player.r&&now-lastContact>1000){hurt(30,now);lastContact=now}
+  let dx=player.x-boss.x;
+  let dy=player.y-boss.y;
+  let d=Math.hypot(dx,dy)||1;
+
+  boss.x+=dx/d*boss.speed*dt;
+  boss.y+=dy/d*boss.speed*dt;
+
+  boss.shootTimer-=dt;
+
+  if(boss.shootTimer<=0){
+   shootBoss(boss);
+   boss.shootTimer=1.5;
+  }
+
+  if(Math.abs(player.x-boss.x)<boss.size/2+player.r&&Math.abs(player.y-boss.y)<boss.size/2+player.r&&now-lastContact>1000){
+   hurt(30,now);
+   lastContact=now;
+  }
  }
+
  for(let i=enemyBullets.length-1;i>=0;i--){
-  let b=enemyBullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  let b=enemyBullets[i];
+
+  b.x+=b.vx*dt;
+  b.y+=b.vy*dt;
+  b.life-=dt;
+
   let hit=false;
+
   if(b.boss){
-   let dx=player.x-b.x,dy=player.y-b.y,co=Math.cos(-b.angle),si=Math.sin(-b.angle);
-   let lx=dx*co-dy*si,ly=dx*si+dy*co;
-   hit=Math.hypot(lx-Math.max(-b.w/2,Math.min(b.w/2,lx)),ly-Math.max(-b.h/2,Math.min(b.h/2,ly)))<player.r;
-  }else hit=dist(player,b)<player.r+b.r;
-  if(hit){hurt(b.damage,now);enemyBullets.splice(i,1)}
-  else if(b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD)enemyBullets.splice(i,1);
+   let dx=player.x-b.x;
+   let dy=player.y-b.y;
+   let co=Math.cos(-b.angle);
+   let si=Math.sin(-b.angle);
+
+   let lx=dx*co-dy*si;
+   let ly=dx*si+dy*co;
+
+   hit=Math.hypot(
+    lx-Math.max(-b.w/2,Math.min(b.w/2,lx)),
+    ly-Math.max(-b.h/2,Math.min(b.h/2,ly))
+   )<player.r;
+  }
+  else{
+   hit=dist(player,b)<player.r+b.r;
+  }
+
+  if(hit){
+   hurt(b.damage,now);
+   enemyBullets.splice(i,1);
+  }
+  else if(b.life<=0||b.x<0||b.x>WORLD||b.y<0||b.y>WORLD){
+   enemyBullets.splice(i,1);
+  }
  }
+
  for(let i=magnets.length-1;i>=0;i--){
-  let m=magnets[i];if(now-m.bornAt<1000)continue;
+  let m=magnets[i];
+
+  if(now-m.bornAt<1000)continue;
+
   if(dist(player,m)<65+stats.magnetRange){
-   let all=foods;foods=[];all.forEach(f=>gainXP(f.xp));
-   magnets.splice(i,1);notice("MAGNET! ALL FOOD ABSORBED!");
+   let all=foods;
+   foods=[];
+
+   all.forEach(f=>gainXP(f.xp));
+
+   magnets.splice(i,1);
+   notice("MAGNET! ALL FOOD ABSORBED!");
+
    if(cardOpen)break;
   }
  }
+
  if(boss){
   $("bossHUD").style.display="block";
   $("bossHP").textContent=Math.ceil(boss.hp)+" / 10000";
   $("bossFill").style.width=Math.max(0,boss.hp/10000*100)+"%";
- }else $("bossHUD").style.display="none";
- updateHUD();updateAbilityButton(now);
+ }
+ else{
+  $("bossHUD").style.display="none";
+ }
+
+ updateHUD();
+ updateAbilityButton(now);
+ syncNetwork();
+
  if(now>noticeEnd)$("notice").textContent="";
 }
+
+// ======================================
+// 능력 버튼
+// ======================================
+
 function updateAbilityButton(now){
  let b=$("ability");
- if(now<abilityEnd){b.textContent="폭주\n발동 중";b.disabled=true;b.classList.add("active")}
- else if(now<abilityReady){b.textContent="대기\n"+Math.ceil((abilityReady-now)/1000)+"초";b.disabled=true;b.classList.remove("active")}
- else{b.textContent="폭주\nREADY";b.disabled=false;b.classList.remove("active")}
+
+ if(now<abilityEnd){
+  b.textContent="폭주\n발동 중";
+  b.disabled=true;
+  b.classList.add("active");
+ }
+ else if(now<abilityReady){
+  b.textContent="대기\n"+Math.ceil((abilityReady-now)/1000)+"초";
+  b.disabled=true;
+  b.classList.remove("active");
+ }
+ else{
+  b.textContent="폭주\nREADY";
+  b.disabled=false;
+  b.classList.remove("active");
+ }
 }
+
+// ======================================
+// 세포 그리기
+// ======================================
+
 function drawCell(x,y,r,color,flash=0){
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=flash>0?"white":color;ctx.fill();
- ctx.lineWidth=Math.max(1,r*.08);ctx.strokeStyle="#ffffff66";ctx.stroke();
- ctx.beginPath();ctx.arc(x-r*.25,y-r*.25,r*.17,0,Math.PI*2);ctx.fillStyle="#ffffff66";ctx.fill();
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fillStyle=flash>0?"white":color;
+ ctx.fill();
+
+ ctx.lineWidth=Math.max(1,r*.08);
+ ctx.strokeStyle="#ffffff66";
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(x-r*.25,y-r*.25,r*.17,0,Math.PI*2);
+ ctx.fillStyle="#ffffff66";
+ ctx.fill();
 }
+
+// ======================================
+// 화면 그리기
+// ======================================
+
 function draw(){
- ctx.clearRect(0,0,W,H);ctx.fillStyle="#101713";ctx.fillRect(0,0,W,H);
- if(!player){requestAnimationFrame(draw);return}
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#101713";
+ ctx.fillRect(0,0,W,H);
+
+ if(!player){
+  requestAnimationFrame(draw);
+  return;
+ }
+
  let camX=Math.max(0,Math.min(WORLD-W,player.x-W/2));
  let camY=Math.max(0,Math.min(WORLD-H,player.y-H/2));
- ctx.save();ctx.translate(-camX,-camY);
- ctx.strokeStyle="#ffffff0b";ctx.lineWidth=1;
- for(let x=0;x<=WORLD;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD);ctx.stroke()}
- for(let y=0;y<=WORLD;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD,y);ctx.stroke()}
- for(const f of foods){
-  if(f.triangle){ctx.beginPath();ctx.moveTo(f.x,f.y-f.r);ctx.lineTo(f.x+f.r,f.y+f.r);ctx.lineTo(f.x-f.r,f.y+f.r);ctx.closePath();ctx.fillStyle=f.color;ctx.fill()}
-  else{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fillStyle=f.color;ctx.shadowColor=f.special?"#ffe600":"transparent";ctx.shadowBlur=f.special?18:0;ctx.fill();ctx.shadowBlur=0}
+
+ ctx.save();
+ ctx.translate(-camX,-camY);
+
+ ctx.strokeStyle="#ffffff0b";
+ ctx.lineWidth=1;
+
+ for(let x=0;x<=WORLD;x+=50){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,WORLD);
+  ctx.stroke();
  }
- for(const b of boxes){ctx.fillStyle="#eee";ctx.fillRect(b.x-11,b.y-11,22,22);ctx.strokeStyle="#b4a5ff";ctx.lineWidth=3;ctx.strokeRect(b.x-11,b.y-11,22,22);ctx.fillStyle="#555";ctx.font="bold 16px Arial";ctx.textAlign="center";ctx.fillText("?",b.x,b.y+5)}
- for(const m of magnets){ctx.beginPath();ctx.arc(m.x,m.y,25,0,6.28);ctx.fillStyle="#ffe600";ctx.fill();ctx.fillStyle="#493900";ctx.font="bold 24px Arial";ctx.textAlign="center";ctx.fillText("M",m.x,m.y+8)}
+
+ for(let y=0;y<=WORLD;y+=50){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(WORLD,y);
+  ctx.stroke();
+ }
+
+ for(const f of foods){
+  if(f.triangle){
+   ctx.beginPath();
+   ctx.moveTo(f.x,f.y-f.r);
+   ctx.lineTo(f.x+f.r,f.y+f.r);
+   ctx.lineTo(f.x-f.r,f.y+f.r);
+   ctx.closePath();
+   ctx.fillStyle=f.color;
+   ctx.fill();
+  }
+  else{
+   ctx.beginPath();
+   ctx.arc(f.x,f.y,f.r,0,6.28);
+   ctx.fillStyle=f.color;
+   ctx.shadowColor=f.special?"#ffe600":"transparent";
+   ctx.shadowBlur=f.special?18:0;
+   ctx.fill();
+   ctx.shadowBlur=0;
+  }
+ }
+
+ for(const b of boxes){
+  ctx.fillStyle="#eee";
+  ctx.fillRect(b.x-11,b.y-11,22,22);
+  ctx.strokeStyle="#b4a5ff";
+  ctx.lineWidth=3;
+  ctx.strokeRect(b.x-11,b.y-11,22,22);
+  ctx.fillStyle="#555";
+  ctx.font="bold 16px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("?",b.x,b.y+5);
+ }
+
+ for(const m of magnets){
+  ctx.beginPath();
+  ctx.arc(m.x,m.y,25,0,6.28);
+  ctx.fillStyle="#ffe600";
+  ctx.fill();
+  ctx.fillStyle="#493900";
+  ctx.font="bold 24px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("M",m.x,m.y+8);
+ }
+
  for(const c of cells){
   drawCell(c.x,c.y,c.r,c.color,c.hitFlash);
-  ctx.fillStyle="#222";ctx.fillRect(c.x-c.r,c.y-c.r-9,c.r*2,4);
-  ctx.fillStyle=c.elite?"#eee":"#ff6969";ctx.fillRect(c.x-c.r,c.y-c.r-9,c.r*2*Math.max(0,c.hp/120),4);
+
+  ctx.fillStyle="#222";
+  ctx.fillRect(c.x-c.r,c.y-c.r-9,c.r*2,4);
+
+  ctx.fillStyle=c.elite?"#eee":"#ff6969";
+  ctx.fillRect(c.x-c.r,c.y-c.r-9,c.r*2*Math.max(0,c.hp/120),4);
  }
- if(boss){ctx.fillStyle="#20e84d";ctx.fillRect(boss.x-37.5,boss.y-37.5,75,75);ctx.strokeStyle="#b5ffbd";ctx.lineWidth=3;ctx.strokeRect(boss.x-37.5,boss.y-37.5,75,75);ctx.fillStyle="#102116";ctx.fillRect(boss.x-17,boss.y-9,8,8);ctx.fillRect(boss.x+9,boss.y-9,8,8)}
- for(const b of playerBullets){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.28);ctx.fillStyle=b.star?"#ffdc55":"#ff7070";ctx.fill()}
- for(const b of enemyBullets){ctx.save();ctx.translate(b.x,b.y);if(b.boss)ctx.rotate(b.angle);ctx.fillStyle=b.boss?"#67ff7b":"#ff7777";ctx.fillRect(b.boss?-b.w/2:-b.r,b.boss?-b.h/2:-b.r,b.boss?b.w:b.r*2,b.boss?b.h:b.r*2);ctx.restore()}
- if(performance.now()<killEffectEnd){ctx.beginPath();ctx.arc(player.x,player.y,350,0,6.28);ctx.strokeStyle="white";ctx.lineWidth=4;ctx.stroke()}
+
+ if(boss){
+  ctx.fillStyle="#20e84d";
+  ctx.fillRect(boss.x-37.5,boss.y-37.5,75,75);
+
+  ctx.strokeStyle="#b5ffbd";
+  ctx.lineWidth=3;
+  ctx.strokeRect(boss.x-37.5,boss.y-37.5,75,75);
+
+  ctx.fillStyle="#102116";
+  ctx.fillRect(boss.x-17,boss.y-9,8,8);
+  ctx.fillRect(boss.x+9,boss.y-9,8,8);
+ }
+
+ for(const b of playerBullets){
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,6.28);
+  ctx.fillStyle=b.star?"#ffdc55":"#ff7070";
+  ctx.fill();
+ }
+
+ for(const b of enemyBullets){
+  ctx.save();
+  ctx.translate(b.x,b.y);
+
+  if(b.boss)ctx.rotate(b.angle);
+
+  ctx.fillStyle=b.boss?"#67ff7b":"#ff7777";
+
+  ctx.fillRect(
+   b.boss?-b.w/2:-b.r,
+   b.boss?-b.h/2:-b.r,
+   b.boss?b.w:b.r*2,
+   b.boss?b.h:b.r*2
+  );
+
+  ctx.restore();
+ }
+
+ // 다른 플레이어 표시
+ if(multiplayer){
+  for(const id in remotePlayers){
+   const p=remotePlayers[id];
+
+   if(!p||!p.alive)continue;
+   if(typeof p.x!=="number"||typeof p.y!=="number")continue;
+
+   drawCell(p.x,p.y,p.r||12,"#65aaff");
+
+   ctx.font="bold 12px Arial";
+   ctx.textAlign="center";
+   ctx.fillStyle="white";
+   ctx.fillText(p.name||"플레이어",p.x,p.y-(p.r||12)-25);
+
+   let bw=44;
+   let bh=5;
+   let ratio=Math.max(0,Math.min(1,p.hp/(p.maxHp||50)));
+
+   ctx.fillStyle="#222";
+   ctx.fillRect(p.x-bw/2,p.y-(p.r||12)-16,bw,bh);
+
+   ctx.fillStyle="#50e58a";
+   ctx.fillRect(p.x-bw/2,p.y-(p.r||12)-16,bw*ratio,bh);
+
+   ctx.strokeStyle="white";
+   ctx.lineWidth=1;
+   ctx.strokeRect(p.x-bw/2,p.y-(p.r||12)-16,bw,bh);
+  }
+ }
+
+ if(performance.now()<killEffectEnd){
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,350,0,6.28);
+  ctx.strokeStyle="white";
+  ctx.lineWidth=4;
+  ctx.stroke();
+ }
+
  let boost=performance.now()<abilityEnd;
- if(boost){ctx.beginPath();ctx.arc(player.x,player.y,24+Math.sin(performance.now()/60)*4,0,6.28);ctx.strokeStyle="#c5a5ff";ctx.lineWidth=4;ctx.stroke()}
- drawCell(player.x,player.y,player.r,level>=100?"#9b42ff":boost?"#d7baff":"#8ee9a8");
- // 플레이어 머리 위 체력바
- let bw=44,bh=6,ratio=Math.max(0,player.hp/player.maxHp),bx=player.x-bw/2,by=player.y-player.r-17;
- ctx.fillStyle="#222";ctx.fillRect(bx,by,bw,bh);
- ctx.fillStyle=ratio<.3?"#ff4444":"#50e58a";ctx.fillRect(bx,by,bw*ratio,bh);
- ctx.strokeStyle="white";ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,bh);
+
+ if(boost){
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,24+Math.sin(performance.now()/60)*4,0,6.28);
+  ctx.strokeStyle="#c5a5ff";
+  ctx.lineWidth=4;
+  ctx.stroke();
+ }
+
+ drawCell(
+  player.x,
+  player.y,
+  player.r,
+  level>=100?"#9b42ff":boost?"#d7baff":"#8ee9a8"
+ );
+
+ // 내 플레이어 체력바
+ let bw=44;
+ let bh=6;
+ let ratio=Math.max(0,player.hp/player.maxHp);
+ let bx=player.x-bw/2;
+ let by=player.y-player.r-17;
+
+ ctx.fillStyle="#222";
+ ctx.fillRect(bx,by,bw,bh);
+
+ ctx.fillStyle=ratio<.3?"#ff4444":"#50e58a";
+ ctx.fillRect(bx,by,bw*ratio,bh);
+
+ ctx.strokeStyle="white";
+ ctx.lineWidth=1;
+ ctx.strokeRect(bx,by,bw,bh);
+
  ctx.restore();
+
  drawMinimap();
+
  requestAnimationFrame(draw);
 }
 
-// 오른쪽 위 미니맵
+// ======================================
+// 미니맵
+// ======================================
+
 function drawMinimap(){
- const mw=145,mh=145;
+ const mw=145;
+ const mh=145;
+
  mc.clearRect(0,0,mw,mh);
- mc.fillStyle="#07110d";mc.fillRect(0,0,mw,mh);
- mc.strokeStyle="#ffffff22";mc.lineWidth=1;
- for(let i=1;i<4;i++){mc.beginPath();mc.moveTo(i*mw/4,0);mc.lineTo(i*mw/4,mh);mc.stroke();mc.beginPath();mc.moveTo(0,i*mh/4);mc.lineTo(mw,i*mh/4);mc.stroke()}
- const sx=mw/WORLD,sy=mh/WORLD;
- // 화면에 보이는 영역
- mc.strokeStyle="#ffffff88";mc.lineWidth=1;
+
+ mc.fillStyle="#07110d";
+ mc.fillRect(0,0,mw,mh);
+
+ mc.strokeStyle="#ffffff22";
+ mc.lineWidth=1;
+
+ for(let i=1;i<4;i++){
+  mc.beginPath();
+  mc.moveTo(i*mw/4,0);
+  mc.lineTo(i*mw/4,mh);
+  mc.stroke();
+
+  mc.beginPath();
+  mc.moveTo(0,i*mh/4);
+  mc.lineTo(mw,i*mh/4);
+  mc.stroke();
+ }
+
+ const sx=mw/WORLD;
+ const sy=mh/WORLD;
+
+ mc.strokeStyle="#ffffff88";
+ mc.lineWidth=1;
+
  let cx=Math.max(0,Math.min(WORLD-W,player.x-W/2));
  let cy=Math.max(0,Math.min(WORLD-H,player.y-H/2));
+
  mc.strokeRect(cx*sx,cy*sy,W*sx,H*sy);
- // 먹이
+
  mc.fillStyle="#ffe16b";
- for(const f of foods)if(f.special){mc.fillRect(f.x*sx-1,f.y*sy-1,2,2)}
- // 상자
+
+ for(const f of foods){
+  if(f.special)mc.fillRect(f.x*sx-1,f.y*sy-1,2,2);
+ }
+
  mc.fillStyle="#b4a5ff";
- for(const b of boxes)mc.fillRect(b.x*sx-2,b.y*sy-2,4,4);
- // 적
- for(const c of cells){mc.fillStyle=c.elite?"#ffffff":"#ed6262";mc.beginPath();mc.arc(c.x*sx,c.y*sy,c.elite?2.5:1.7,0,6.28);mc.fill()}
- // 자석
+
+ for(const b of boxes){
+  mc.fillRect(b.x*sx-2,b.y*sy-2,4,4);
+ }
+
+ for(const c of cells){
+  mc.fillStyle=c.elite?"#ffffff":"#ed6262";
+  mc.beginPath();
+  mc.arc(c.x*sx,c.y*sy,c.elite?2.5:1.7,0,6.28);
+  mc.fill();
+ }
+
  mc.fillStyle="#ffe600";
- for(const m of magnets)mc.fillRect(m.x*sx-2,m.y*sy-2,4,4);
- // 보스
- if(boss){mc.fillStyle="#30ff60";mc.fillRect(boss.x*sx-4,boss.y*sy-4,8,8)}
- // 플레이어
- mc.fillStyle="#65ff9b";mc.beginPath();mc.arc(player.x*sx,player.y*sy,3.5,0,6.28);mc.fill();
- mc.strokeStyle="#baffcb";mc.lineWidth=1;mc.stroke();
+
+ for(const m of magnets){
+  mc.fillRect(m.x*sx-2,m.y*sy-2,4,4);
+ }
+
+ if(boss){
+  mc.fillStyle="#30ff60";
+  mc.fillRect(boss.x*sx-4,boss.y*sy-4,8,8);
+ }
+
+ // 다른 플레이어
+ if(multiplayer){
+  for(const id in remotePlayers){
+   const p=remotePlayers[id];
+
+   if(!p||!p.alive)continue;
+
+   mc.fillStyle="#65aaff";
+   mc.beginPath();
+   mc.arc(p.x*sx,p.y*sy,3.5,0,6.28);
+   mc.fill();
+  }
+ }
+
+ // 내 위치
+ mc.fillStyle="#65ff9b";
+ mc.beginPath();
+ mc.arc(player.x*sx,player.y*sy,3.5,0,6.28);
+ mc.fill();
+
+ mc.strokeStyle="#baffcb";
+ mc.lineWidth=1;
+ mc.stroke();
 }
 
+// ======================================
 // 조작
-$("ability").addEventListener("pointerdown",e=>{e.preventDefault();let now=performance.now();if(running&&now>=abilityReady){abilityEnd=now+5000;abilityReady=now+40000;notice("★ 폭주 발동!")}})
-$("attack").addEventListener("pointerdown",e=>{e.preventDefault();attackHeld=true;$("attack").setPointerCapture(e.pointerId)});
-function releaseAttack(){attackHeld=false}
+// ======================================
+
+$("ability").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+
+ let now=performance.now();
+
+ if(running&&now>=abilityReady){
+  abilityEnd=now+5000;
+  abilityReady=now+40000;
+  notice("★ 폭주 발동!");
+ }
+});
+
+$("attack").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ attackHeld=true;
+ $("attack").setPointerCapture(e.pointerId);
+});
+
+function releaseAttack(){
+ attackHeld=false;
+}
+
 $("attack").addEventListener("pointerup",releaseAttack);
 $("attack").addEventListener("pointercancel",releaseAttack);
 $("attack").addEventListener("lostpointercapture",releaseAttack);
-addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")attackHeld=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault()});
-addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key===" ")attackHeld=false});
-const joystick=$("joystick"),stick=$("stick");
+
+addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+
+ if(e.key===" ")attackHeld=true;
+
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)){
+  e.preventDefault();
+ }
+});
+
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+
+ if(e.key===" ")attackHeld=false;
+});
+
+const joystick=$("joystick");
+const stick=$("stick");
+
 function moveJoy(e){
- let r=joystick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=38,len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- input.x=dx/max;input.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;
+ let r=joystick.getBoundingClientRect();
+
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+
+ let max=38;
+ let len=Math.hypot(dx,dy);
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+
+ input.x=dx/max;
+ input.y=dy/max;
+
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
 }
-joystick.addEventListener("pointerdown",e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e)});
-joystick.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)moveJoy(e)});
-function releaseJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;input.x=0;input.y=0;stick.style.transform="translate(0,0)"}
-joystick.addEventListener("pointerup",releaseJoy);joystick.addEventListener("pointercancel",releaseJoy);
+
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+
+ joyPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ moveJoy(e);
+});
+
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)moveJoy(e);
+});
+
+function releaseJoy(e){
+ if(e.pointerId!==joyPointer)return;
+
+ joyPointer=null;
+ input.x=0;
+ input.y=0;
+ stick.style.transform="translate(0,0)";
+}
+
+joystick.addEventListener("pointerup",releaseJoy);
+joystick.addEventListener("pointercancel",releaseJoy);
+
+// ======================================
+// 시작 화면 버튼
+// ======================================
+
+$("singleButton").onclick=async()=>{
+ await leaveRoom();
+
+ playerName=$("playerNameInput").value.trim()||"플레이어";
+
+ resetGame();
+ notice("싱글 플레이 시작!");
+};
+
+$("createRoomButton").onclick=async()=>{
+ const status=$("roomStatus");
+
+ try{
+  playerName=$("playerNameInput").value.trim()||"플레이어";
+
+  status.textContent="로그인 및 방 생성 중...";
+
+  const code=await createRoom();
+
+  status.textContent="방 생성 완료! 방 코드: "+code;
+ }
+ catch(e){
+  console.error(e);
+  status.textContent="오류: "+(e.message||"방 생성 실패");
+ }
+};
+
+$("joinRoomButton").onclick=async()=>{
+ const status=$("roomStatus");
+
+ try{
+  playerName=$("playerNameInput").value.trim()||"플레이어";
+
+  const code=$("roomCodeInput").value.trim().toUpperCase();
+
+  if(code.length!==6){
+   throw new Error("6자리 방 코드를 입력하세요.");
+  }
+
+  status.textContent="방 참가 중...";
+
+  await enterRoom(code);
+
+  status.textContent="참가 완료!";
+ }
+ catch(e){
+  console.error(e);
+  status.textContent="오류: "+(e.message||"방 참가 실패");
+ }
+};
+
+$("restartButton").onclick=()=>{
+ resetGame();
+};
+
+$("backButton").onclick=async()=>{
+ await leaveRoom();
+
+ running=false;
+ $("gameOver").classList.add("hidden");
+ $("startScreen").classList.remove("hidden");
+ $("roomStatus").textContent="";
+};
+
+$("leaveRoom").onclick=async()=>{
+ await leaveRoom(true);
+ notice("방에서 나왔습니다.");
+};
+
+// ======================================
+// 게임 루프
+// ======================================
 
 function loop(now){
- let dt=Math.min((now-lastFrame)/1000||0,.04);lastFrame=now;
- update(dt,now);requestAnimationFrame(loop);
+ let dt=Math.min((now-lastFrame)/1000||0,.04);
+
+ lastFrame=now;
+
+ update(dt,now);
+
+ requestAnimationFrame(loop);
 }
-$("startButton").onclick=resetGame;
-$("restartButton").onclick=resetGame;
-player={x:1300,y:1300,r:12,speed:190,hp:50,maxHp:50};
-foods=Array.from({length:320},food);cells=Array.from({length:12},makeCell);
-playerBullets=[];enemyBullets=[];boxes=[];magnets=[];boss=null;
+
+// 초기 화면용 게임 데이터
+player={
+ x:1300,
+ y:1300,
+ r:12,
+ speed:190,
+ hp:50,
+ maxHp:50
+};
+
+foods=Array.from({length:320},food);
+cells=Array.from({length:12},makeCell);
+
+playerBullets=[];
+enemyBullets=[];
+boxes=[];
+magnets=[];
+boss=null;
+
 updateHUD();
-requestAnimationFrame(loop);requestAnimationFrame(draw);
+
+requestAnimationFrame(loop);
+requestAnimationFrame(draw);
+
+// 접속 종료 시 플레이어 데이터 정리
+addEventListener("beforeunload",()=>{
+ if(playerRef){
+  playerRef.remove();
+ }
+});
 </script>
+
 </body>
 </html>
