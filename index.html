@@ -520,8 +520,11 @@ function update(dt,now){
  }
  while(foods.length<320)foods.push(food());
  spawnTimer+=dt;
- let limit=Math.min(50,12+Math.floor(elapsed/30)*3);
- if(spawnTimer>=3&&cells.length<limit){cells.push(makeCell());spawnTimer=0;}
+let limit=Math.min(100,25+Math.floor(elapsed/20)*5);
+if(spawnTimer>=1.5&&cells.length<limit){
+ cells.push(makeCell());
+ spawnTimer=0;
+}
  boxTimer+=dt;
  if(boxTimer>=1){
   boxTimer=0;
