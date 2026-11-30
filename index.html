@@ -441,7 +441,7 @@ function gainXP(n){
   xp-=required();level++;up=true;
   player.maxHp=50+Math.floor(level/10)*10+(level>=100?50:0);
   player.hp=Math.min(player.maxHp,player.hp+10);
-  if(level%5===0)cardQueue++;
+  if(level%2===0)cardQueue++;
  }
  if(up)notice("LEVEL UP! "+level);
  updateHUD();syncNetwork();
